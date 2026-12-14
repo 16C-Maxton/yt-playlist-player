@@ -23,7 +23,7 @@ select option{background:#15152a;color:#eef0ff}dialog{background:#15152a;color:v
 #toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#1e1b4b;border:1px solid var(--bd);padding:10px 16px;border-radius:14px;opacity:0;transition:.3s;pointer-events:none;z-index:20;max-width:90vw}
 </style></head><body>
 <div id="login"><div class="card"><h1 style="font-size:28px">🎧 16C Player</h1><p class="m">Enter your name</p>
-<input id="nm" placeholder="Your name" autocomplete="off"><div class="row"><button id="li" class="p">Log in</button><button id="ca">Create account</button></div><p id="lm" class="m"></p><details style="text-align:left"><summary class="m">☁ Cloud sync (same account on any phone)</summary><input id="fp" placeholder="Firebase Project ID" style="margin-top:8px"><input id="fk" placeholder="Firebase Web API key" style="margin-top:8px"><button id="fs" style="width:100%;margin-top:8px">Save cloud settings</button></details></div></div>
+<input id="nm" placeholder="Your name" autocomplete="off"><div class="row"><button id="li" class="p">Log in</button><button id="ca">Create account</button></div><p id="lm" class="m"></p></div></div>
 <main id="app" hidden>
 <header><h1>🎧 16C Player</h1><span class="m" id="who"></span><button id="out" style="flex:0">Log out</button></header>
 <div class="card"><div class="row" style="margin:0"><select id="pls" style="flex:3"></select><button id="np">＋</button><button id="ed">✎</button><button id="sy" title="Check YouTube for new videos">⟳</button></div></div>
@@ -37,7 +37,6 @@ select option{background:#15152a;color:#eef0ff}dialog{background:#15152a;color:v
 <dialog id="dg"><h2 id="dt">Playlist</h2><input id="dn" placeholder="Name"><div style="height:8px"></div><input id="dl" placeholder="YouTube playlist link (for auto-sync, optional)">
 <div class="row"><button id="ds" class="p">Save</button><button id="dd">Delete</button><button id="dc">Cancel</button></div></dialog>
 <div id="toast"></div>
-<script src="https://www.youtube.com/iframe_api"></script>
 <script>
 const MAX=1000,$=i=>document.getElementById(i),LS=localStorage;
 const norm=n=>n.trim().replace(/\s+/g,' ').toLowerCase(),ak=n=>'ytp.a.'+norm(n);
@@ -45,7 +44,7 @@ let A,S,KEY=LS.getItem('ytp.key')||'',P,ready=false,tick,editing=null;
 const save=()=>{try{LS.setItem(ak(A.name),JSON.stringify(A))}catch(e){}cloudSave()};
 const mk=(name,src='')=>({id:Date.now().toString(36)+Math.random().toString(36).slice(2,5),name,src,items:[],idx:0,t:0,rev:false,rm:[],sync:0});
 function toast(m){const t=$('toast');t.textContent=m;t.style.opacity=1;clearTimeout(t._h);t._h=setTimeout(()=>t.style.opacity=0,3500)}
-const FB=()=>{try{return JSON.parse(LS.getItem('ytp.fb'))}catch(e){return null}};
+const DEF={p:'c-player-c7ae1',k:'AIzaSyCnbS7AkxWTCmmNhZ9H1pDeZ9FKjSNxLDQ'};const FB=()=>DEF;
 const did=n=>'u_'+encodeURIComponent(norm(n)).replace(/%/g,'_');
 const fbu=(c,n,q='')=>`https://firestore.googleapis.com/v1/projects/${c.p}/databases/(default)/documents/users${n?'/'+did(n):''}?${q}key=${c.k}`;
 const pack=a=>JSON.stringify({...a,pls:a.pls.map(p=>({...p,items:p.items.map(x=>x.id)}))});
@@ -60,8 +59,8 @@ async function login(name,create){name=name.trim().replace(/\s+/g,' ');if(!name)
   try{if(c){
       if(create){const a=loc?JSON.parse(loc):newAcct(name);const r=await fetch(fbu(c,'','documentId='+did(name)+'&'),{method:'POST',headers:HJ,body:body(a)});
         if(r.status===409)return 'That name is already taken';if(!r.ok)return 'Cloud error '+r.status+'. Check your cloud setup.';A=a}
-      else{const r=await fetch(fbu(c,name));if(r.status===404)return 'No account with that name. Tap Create account.';if(!r.ok)throw new Error('error '+r.status);
-        const d=await r.json(),tm={};if(loc)JSON.parse(loc).pls.forEach(p=>p.items.forEach(x=>{if(x.t)tm[x.id]=x.t}));A=unpack(d.fields.data.stringValue,tm)}
+      else{const r=await fetch(fbu(c,name));if(r.status===404){if(!loc)return 'No account with that name. Tap Create account.';const a=JSON.parse(loc),r2=await fetch(fbu(c,'','documentId='+did(name)+'&'),{method:'POST',headers:HJ,body:body(a)});if(!r2.ok)return 'Cloud error '+r2.status+'. Check your cloud setup.';A=a}else{if(!r.ok)throw new Error('error '+r.status);
+        const d=await r.json(),tm={};if(loc)JSON.parse(loc).pls.forEach(p=>p.items.forEach(x=>{if(x.t)tm[x.id]=x.t}));A=unpack(d.fields.data.stringValue,tm)}}
     }else{if(create){if(loc)return 'That name is already taken';A=newAcct(name)}else{if(!loc)return 'No account with that name. Tap Create account.';A=JSON.parse(loc)}}
   }catch(e){if(c&&loc&&!create)A=JSON.parse(loc);else return 'Could not reach cloud: '+e.message}
   try{LS.setItem(ak(A.name),JSON.stringify(A))}catch(e){}LS.setItem('ytp.last',A.name);
@@ -69,8 +68,6 @@ async function login(name,create){name=name.trim().replace(/\s+/g,' ');if(!name)
 $('li').onclick=async()=>{$('lm').textContent='…';$('lm').textContent=await login($('nm').value,false)};
 $('ca').onclick=async()=>{$('lm').textContent='…';$('lm').textContent=await login($('nm').value,true)};
 $('nm').onkeydown=e=>{if(e.key==='Enter')$('li').click()};
-{const c=FB();if(c){$('fp').value=c.p;$('fk').value=c.k}}
-$('fs').onclick=()=>{const p=$('fp').value.trim(),k=$('fk').value.trim();if(p&&k){LS.setItem('ytp.fb',JSON.stringify({p,k}));$('lm').textContent='Cloud sync saved'}else{LS.removeItem('ytp.fb');$('lm').textContent='Cloud sync off (this phone only)'}};
 $('out').onclick=()=>{LS.removeItem('ytp.last');location.reload()};
 function setCur(id){S=A.pls.find(p=>p.id===id)||A.pls[0];A.cur=S.id;save();renderAll();if(ready)load(false);syncPl(S,false)}
 function renderAll(){$('pls').innerHTML=A.pls.map(p=>`<option value="${p.id}" ${p.id===S.id?'selected':''}>${p.name.replace(/</g,'&lt;')} (${p.items.length})</option>`).join('');render()}
@@ -85,11 +82,10 @@ $('sy').onclick=()=>syncPl(S,true);
 const ids=t=>{const o=[],re=/(?:v=|youtu\.be\/|shorts\/|embed\/|live\/)([\w-]{11})|(?:^|[\s,;])([\w-]{11})(?=$|[\s,;])/gm;let m;while((m=re.exec(t)))o.push(m[1]||m[2]);return o};
 function addIds(a,p=S){const have=new Set(p.items.map(x=>x.id));let n=0,skip=0;for(const id of a){if(have.has(id)||p.rm.includes(id))continue;if(p.items.length>=MAX){skip++;continue}p.items.push({id,t:''});have.add(id);n++}save();if(p===S){renderAll();fetchTitles()}return{n,skip}}
 function render(){$('cnt').textContent=`(${S.items.length}/${MAX})`;const ul=$('list');ul.innerHTML='';
-  S.items.forEach((x,i)=>{const li=document.createElement('li');if(i===S.idx)li.className='cur';li.innerHTML='<b>'+(i+1)+'</b><span></span><i>✕</i>';li.children[1].textContent=x.t||x.id;
-    li.onclick=e=>{if(e.target.tagName==='I')rmv(i);else{S.idx=i;S.t=0;save();load(true)}};ul.appendChild(li)});
+  S.items.forEach((x,i)=>{const li=document.createElement('li');if(i===S.idx)li.className='cur';li.innerHTML='<b>'+(i+1)+'</b><span></span>';li.children[1].textContent=x.t||x.id;
+    li.onclick=()=>{S.idx=i;S.t=0;save();load(true)};ul.appendChild(li)});
   $('rev').classList.toggle('on',S.rev);const c=S.items[S.idx];$('now').textContent=c?(c.t||c.id):'Nothing loaded';ytLabel();
   $('pos').textContent=S.items.length?`Track ${S.idx+1} of ${S.items.length} · ${S.rev?'bottom → top':'top → bottom'}`:''}
-function rmv(i){S.rm.push(S.items[i].id);S.items.splice(i,1);if(i<S.idx)S.idx--;if(S.idx>=S.items.length)S.idx=Math.max(0,S.items.length-1);save();renderAll();if(ready&&i===S.idx)load(false)}
 let ft=false;async function fetchTitles(){if(ft)return;ft=true;const p=S;
   for(const x of p.items){if(p!==S)break;if(x.t)continue;try{const r=await fetch('https://www.youtube.com/oembed?format=json&url='+encodeURIComponent('https://www.youtube.com/watch?v='+x.id));x.t=r.ok?(await r.json()).title:x.id}catch(e){x.t=x.id}
     save();const i=S.items.indexOf(x),li=$('list').children[i];if(li)li.children[1].textContent=x.t;if(i===S.idx)$('now').textContent=x.t;await new Promise(r=>setTimeout(r,250))}ft=false}
@@ -120,8 +116,12 @@ async function noKey(l){let pl=[];try{pl=(await jf('https://piped-instances.kavi
   for(const b of il){try{return await viaInv(b,l)}catch(e){}}throw new Error('free import servers did not respond')}
 async function getList(l){if(KEY){try{return await fetchPlaylist(l,KEY)}catch(e){}}return noKey(l)}
 async function syncPl(p,manual){if(!p.src)return;if(!manual&&Date.now()-p.sync<120000)return;
-  try{if(manual)toast('Checking YouTube…');const g=await getList(p.src);p.sync=Date.now();const was=p.items.length,r=addIds(g,p);
-    if(r.n)toast(`${r.n} new video${r.n>1?'s':''} added to "${p.name}"`);else if(manual)toast('Already up to date');if(p===S&&!was&&p.items.length&&ready)load(false)}
+  try{if(manual)toast('Checking YouTube…');const g=[...new Set(await getList(p.src))].slice(0,MAX);if(!g.length)throw new Error('got an empty list');
+    const old=p.items,tm=new Map(old.map(x=>[x.id,x.t])),cur=old[p.idx]&&old[p.idx].id,os=new Set(old.map(x=>x.id)),gs=new Set(g);
+    const add=g.filter(i=>!os.has(i)).length,del=old.filter(x=>!gs.has(x.id)).length,was=!old.length;
+    p.items=g.map(id=>({id,t:tm.get(id)||''}));let ni=cur?g.indexOf(cur):-1;const gone=ni<0;if(gone)ni=Math.min(p.idx,g.length-1);p.idx=Math.max(0,ni);p.sync=Date.now();save();
+    if(p===S){renderAll();fetchTitles();if(ready&&(was||gone))load(false)}
+    if(add||del)toast(`"${p.name}": ${add} added, ${del} removed`);else if(manual)toast('Already up to date')}
   catch(e){if(manual)toast('Sync failed: '+e.message)}}
 async function addFrom(text){const lists=[...new Set([...text.matchAll(/[?&]list=([\w-]+)/g)].map(m=>m[1]))],all=ids(text.replace(/\S*[?&]list=[\w-]+\S*/g,' ')),notes=[];
   for(const l of lists){try{const g=await getList(l);all.push(...g);notes.push(`Playlist: found ${g.length} videos.`);if(!S.src)S.src=l}catch(e){notes.push('Playlist failed: '+e.message)}}
@@ -131,6 +131,7 @@ $('clear').onclick=()=>{if(confirm('Remove all videos from this playlist?')){S.i
 $('key').value=KEY;$('key').onchange=e=>{KEY=e.target.value.trim();LS.setItem('ytp.key',KEY)};
 addEventListener('pagehide',()=>{try{if(ready&&S)S.t=P.getCurrentTime();if(A){save();cloudNow()}}catch(e){}});
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&S)syncPl(S,false)});
+if(window.YT&&YT.Player)onYouTubeIframeAPIReady();else{const y=document.createElement('script');y.src='https://www.youtube.com/iframe_api';document.head.appendChild(y)}
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 const last=LS.getItem('ytp.last');if(last)login(last,false).then(m=>{if(m)$('lm').textContent=m});
 </script></body></html>
