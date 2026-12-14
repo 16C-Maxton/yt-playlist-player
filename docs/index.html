@@ -31,6 +31,8 @@ details summary{cursor:pointer;font-weight:600}
     <button id="prev">⏮</button><button id="pp" class="p">▶ Play</button><button id="next">⏭</button>
     <button id="rev" title="Play from last to first">⬆ Bottom→Top</button>
   </div>
+  <div class="row"><button id="yt" class="p">📱 Play in YouTube (works with screen off)</button><button id="nx50" style="flex:0 0 auto">Next 50 ⏭</button></div>
+  <div class="m" id="ytinfo" style="margin-top:6px"></div>
 </div>
 <div class="card">
   <h2>Add videos <small id="cnt"></small></h2>
@@ -68,6 +70,7 @@ function render(){$('cnt').textContent=`(${S.items.length}/${MAX})`;
     li.onclick=e=>{if(e.target.tagName==='I'){rm(i)}else{S.idx=i;S.t=0;load(true)}};ul.appendChild(li)});
   $('rev').classList.toggle('on',S.rev);
   const c=S.items[S.idx];$('now').textContent=c?(c.t||c.id):'Nothing loaded';
+  ytLabel();
   $('pos').textContent=S.items.length?`Track ${S.idx+1} of ${S.items.length} · ${S.rev?'bottom → top':'top → bottom'}`:''}
 function rm(i){S.items.splice(i,1);if(i<S.idx)S.idx--;if(S.idx>=S.items.length)S.idx=Math.max(0,S.items.length-1);save();render();if(ready&&S.items[S.idx]&&i===S.idx)load(false)}
 let ft=false;async function fetchTitles(){if(ft)return;ft=true;
@@ -90,6 +93,13 @@ function meta(){if(!('mediaSession' in navigator))return;const c=S.items[S.idx];
   const a=(n,f)=>{try{navigator.mediaSession.setActionHandler(n,f)}catch(e){}};
   a('play',()=>P.playVideo());a('pause',()=>P.pauseVideo());a('nexttrack',()=>step(1));a('previoustrack',()=>step(-1));
   a('seekforward',()=>P.seekTo(P.getCurrentTime()+10,true));a('seekbackward',()=>P.seekTo(P.getCurrentTime()-10,true))}
+function chunk(){const n=S.items.length;if(!n)return[];const d=S.rev?-1:1,out=[];
+  for(let i=S.idx;i>=0&&i<n&&out.length<50;i+=d)out.push(i);return out}
+function ytLabel(){const c=chunk();$('ytinfo').textContent=c.length?`Opens videos ${Math.min(c[0],c[c.length-1])+1}–${Math.max(c[0],c[c.length-1])+1} on youtube.com (YouTube allows 50 per link). Tap "Next 50" when that batch ends.`:''}
+$('yt').onclick=()=>{const c=chunk();if(!c.length)return;if(ready)try{P.pauseVideo()}catch(e){}
+  location.href='https://www.youtube.com/watch_videos?video_ids='+c.map(i=>S.items[i].id).join(',')};
+$('nx50').onclick=()=>{const c=chunk();if(!c.length)return;const d=S.rev?-1:1;let n=S.idx+d*50;
+  if(n<0||n>=S.items.length)n=S.rev?S.items.length-1:0;S.idx=n;S.t=0;save();render();if(ready)load(false)};
 $('pp').onclick=()=>{if(!ready)return;P.getPlayerState()===1?P.pauseVideo():P.playVideo()};
 $('next').onclick=()=>step(1);$('prev').onclick=()=>step(-1);
 $('rev').onclick=()=>{S.rev=!S.rev;if(S.rev&&S.idx===0&&!S.t){S.idx=S.items.length-1;load(false)}save();render()};
