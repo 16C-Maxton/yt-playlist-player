@@ -38,8 +38,8 @@ details summary{cursor:pointer;font-weight:600}
   <h2>Add videos <small id="cnt"></small></h2>
   <textarea id="paste" placeholder="Paste YouTube video links, video IDs, or playlist links (one per line, or many at once)"></textarea>
   <div class="row"><button id="add" class="p">Add to playlist</button><button id="clear">Clear all</button></div>
-  <details style="margin-top:10px"><summary>YouTube API key (needed for playlist links)</summary>
-    <p class="m">Just paste playlist links in the box above. The first time, it asks for a free YouTube Data API v3 key and saves it on this device. You can also paste or change the key here.</p>
+  <details style="margin-top:10px"><summary>YouTube API key (optional backup for playlist links)</summary>
+    <p class="m">Playlist links import for free with no key. If free servers are down, add a YouTube Data API v3 key here and it will be used first.</p>
     <input id="plurl" placeholder="https://www.youtube.com/playlist?list=..."><div style="height:6px"></div>
     <input id="key" placeholder="API key"><div class="row"><button id="imp">Import</button></div>
   </details>
@@ -109,14 +109,35 @@ async function fetchPlaylist(list,key){let tok='',got=[];
     got.push(...d.items.filter(i=>i.status&&['public','unlisted'].includes(i.status.privacyStatus)&&i.contentDetails.videoId).map(i=>i.contentDetails.videoId));
     tok=d.nextPageToken;if(!tok)break}
   return got}
+const tf=(u,ms=9000)=>{const c=new AbortController();const t=setTimeout(()=>c.abort(),ms);return fetch(u,{signal:c.signal}).finally(()=>clearTimeout(t))};
+const jf=async u=>{const r=await tf(u);if(!r.ok)throw new Error('http '+r.status);return r.json()};
+async function viaPiped(api,list){let got=[],np=null,first=true;
+  while(got.length<MAX){const d=await jf(first?`${api}/playlists/${list}`:`${api}/nextpage/playlists/${list}?nextpage=${encodeURIComponent(np)}`);
+    if(d.error)throw new Error(d.error);
+    got.push(...(d.relatedStreams||[]).map(v=>((v.url||'').split('v=')[1]||'').slice(0,11)).filter(x=>x.length===11));
+    first=false;np=d.nextpage;if(!np)break}
+  if(!got.length)throw new Error('empty');return got}
+async function viaInv(base,list){let got=[];
+  for(let p=1;got.length<MAX&&p<=12;p++){const d=await jf(`${base}/api/v1/playlists/${list}?page=${p}`);
+    const v=(d.videos||[]).map(x=>x.videoId).filter(Boolean);if(!v.length)break;got.push(...v);if(d.videoCount&&got.length>=d.videoCount)break}
+  if(!got.length)throw new Error('empty');return got}
+async function noKey(list){
+  let pl=[];try{pl=(await jf('https://piped-instances.kavin.rocks/')).map(x=>x.api_url).filter(Boolean)}catch(e){}
+  pl=[...new Set([...pl.slice(0,6),'https://pipedapi.kavin.rocks'])];
+  for(const a of pl){try{return await viaPiped(a,list)}catch(e){}}
+  let il=[];try{il=(await jf('https://api.invidious.io/instances.json?sort_type=health')).filter(x=>x[1]&&x[1].api&&x[1].type==='https').map(x=>x[1].uri).slice(0,5)}catch(e){}
+  for(const b of il){try{return await viaInv(b,list)}catch(e){}}
+  throw new Error('free import servers did not respond')}
 async function addFrom(text){
   const lists=[...new Set([...text.matchAll(/[?&]list=([\w-]+)/g)].map(m=>m[1]))];
   const all=ids(text.replace(/\S*[?&]list=[\w-]+\S*/g,' '));const notes=[];
   for(const l of lists){
-    let key=S.key;if(!key){key=(prompt('To import a playlist I need a free YouTube API key (one-time). Paste it here. It is saved only on this phone:')||'').trim()}
-    if(!key){notes.push('Playlist skipped: no API key.');continue}
-    try{const g=await fetchPlaylist(l,key);S.key=key;$('key').value=key;save();all.push(...g);notes.push(`Playlist: found ${g.length} videos.`)}
-    catch(e){notes.push('Playlist failed: '+e.message+(/mix|not found|404/i.test(e.message)?' (auto-generated Mix playlists cannot be imported)':''))}}
+    let g=null;
+    if(S.key){try{g=await fetchPlaylist(l,S.key)}catch(e){notes.push('API key import failed: '+e.message)}}
+    if(!g){try{g=await noKey(l)}catch(e){notes.push('Free import failed: '+e.message)}}
+    if(!g&&!S.key){const key=(prompt('Free import did not work right now. Paste a YouTube API key to import this playlist (optional, saved only on this phone). Cancel to skip:')||'').trim();
+      if(key){try{g=await fetchPlaylist(l,key);S.key=key;$('key').value=key;save()}catch(e){notes.push('API key import failed: '+e.message)}}}
+    if(g){all.push(...g);notes.push(`Playlist: found ${g.length} videos.`)}else if(/\bRD/.test(l.slice(0,2)))notes.push('Auto-generated Mix playlists cannot be imported.')}
   const wasEmpty=!S.items.length;const r=addIds(all);
   let m=`Added ${r.n} videos.`;if(r.skip)m+=` ${r.skip} skipped: limit is ${MAX}.`;
   if(lists.length||r.skip)alert(m+'\n'+notes.join('\n'));
