@@ -36,10 +36,10 @@ details summary{cursor:pointer;font-weight:600}
 </div>
 <div class="card">
   <h2>Add videos <small id="cnt"></small></h2>
-  <textarea id="paste" placeholder="Paste YouTube links or video IDs, one per line (or many at once)"></textarea>
+  <textarea id="paste" placeholder="Paste YouTube video links, video IDs, or playlist links (one per line, or many at once)"></textarea>
   <div class="row"><button id="add" class="p">Add to playlist</button><button id="clear">Clear all</button></div>
-  <details style="margin-top:10px"><summary>Import a YouTube playlist (needs free API key)</summary>
-    <p class="m">Paste the playlist link and a YouTube Data API v3 key. Key is saved only on this device.</p>
+  <details style="margin-top:10px"><summary>YouTube API key (needed for playlist links)</summary>
+    <p class="m">Just paste playlist links in the box above. The first time, it asks for a free YouTube Data API v3 key and saves it on this device. You can also paste or change the key here.</p>
     <input id="plurl" placeholder="https://www.youtube.com/playlist?list=..."><div style="height:6px"></div>
     <input id="key" placeholder="API key"><div class="row"><button id="imp">Import</button></div>
   </details>
@@ -103,15 +103,29 @@ $('nx50').onclick=()=>{const c=chunk();if(!c.length)return;const d=S.rev?-1:1;le
 $('pp').onclick=()=>{if(!ready)return;P.getPlayerState()===1?P.pauseVideo():P.playVideo()};
 $('next').onclick=()=>step(1);$('prev').onclick=()=>step(-1);
 $('rev').onclick=()=>{S.rev=!S.rev;if(S.rev&&S.idx===0&&!S.t){S.idx=S.items.length-1;load(false)}save();render()};
-$('add').onclick=()=>{const r=addIds(ids($('paste').value));$('paste').value='';
-  if(r.skip)alert(`Added ${r.n}. ${r.skip} skipped: limit is ${MAX} videos.`);if(ready&&S.items.length===r.n)load(false)};
+async function fetchPlaylist(list,key){let tok='',got=[];
+  while(got.length<MAX){const r=await fetch(`https://www.googleapis.com/youtube/v3/playlistItems?part=contentDetails,status&maxResults=50&playlistId=${list}&key=${key}${tok?'&pageToken='+tok:''}`);
+    const d=await r.json();if(d.error)throw new Error(d.error.message);
+    got.push(...d.items.filter(i=>i.status&&['public','unlisted'].includes(i.status.privacyStatus)&&i.contentDetails.videoId).map(i=>i.contentDetails.videoId));
+    tok=d.nextPageToken;if(!tok)break}
+  return got}
+async function addFrom(text){
+  const lists=[...new Set([...text.matchAll(/[?&]list=([\w-]+)/g)].map(m=>m[1]))];
+  const all=ids(text.replace(/\S*[?&]list=[\w-]+\S*/g,' '));const notes=[];
+  for(const l of lists){
+    let key=S.key;if(!key){key=(prompt('To import a playlist I need a free YouTube API key (one-time). Paste it here. It is saved only on this phone:')||'').trim()}
+    if(!key){notes.push('Playlist skipped: no API key.');continue}
+    try{const g=await fetchPlaylist(l,key);S.key=key;$('key').value=key;save();all.push(...g);notes.push(`Playlist: found ${g.length} videos.`)}
+    catch(e){notes.push('Playlist failed: '+e.message+(/mix|not found|404/i.test(e.message)?' (auto-generated Mix playlists cannot be imported)':''))}}
+  const wasEmpty=!S.items.length;const r=addIds(all);
+  let m=`Added ${r.n} videos.`;if(r.skip)m+=` ${r.skip} skipped: limit is ${MAX}.`;
+  if(lists.length||r.skip)alert(m+'\n'+notes.join('\n'));
+  if(ready&&wasEmpty&&S.items.length)load(false)}
+$('add').onclick=async()=>{const t=$('paste').value;if(!t.trim())return;const b=$('add');b.disabled=true;b.textContent='Adding…';
+  try{await addFrom(t);$('paste').value=''}finally{b.disabled=false;b.textContent='Add to playlist'}};
 $('clear').onclick=()=>{if(confirm('Remove all videos?')){S={...S,items:[],idx:0,t:0};save();render();ready&&P.stopVideo()}};
 $('key').value=S.key||'';
-$('imp').onclick=async()=>{const m=$('plurl').value.match(/[?&]list=([\w-]+)/)||[null,$('plurl').value.trim()];const list=m[1],key=$('key').value.trim();
-  if(!list||!key)return alert('Need playlist link and API key');S.key=key;save();let tok='',got=[];
-  try{while(got.length<MAX-S.items.length+500){const r=await fetch(`https://www.googleapis.com/youtube/v3/playlistItems?part=contentDetails&maxResults=50&playlistId=${list}&key=${key}${tok?'&pageToken='+tok:''}`);
-    const d=await r.json();if(d.error)throw new Error(d.error.message);got.push(...d.items.map(i=>i.contentDetails.videoId));tok=d.nextPageToken;if(!tok)break}
-    const r=addIds(got);alert(`Imported ${r.n}${r.skip?` (${r.skip} skipped, limit ${MAX})`:''}`);if(ready&&S.items.length===r.n)load(false)}catch(e){alert('Import failed: '+e.message)}};
+$('imp').onclick=async()=>{const u=$('plurl').value.trim(),k=$('key').value.trim();if(!u||!k)return alert('Need playlist link and API key');S.key=k;save();await addFrom(/list=/.test(u)?u:'?list='+u)};
 $('exp').onclick=async()=>{const s=JSON.stringify({items:S.items.map(x=>x.id),idx:S.idx,rev:S.rev});try{await navigator.clipboard.writeText(s);alert('Backup copied')}catch(e){prompt('Copy this backup:',s)}};
 $('rest').onclick=()=>{const s=$('paste').value.trim();try{const d=JSON.parse(s);S.items=[];S.idx=d.idx||0;S.rev=!!d.rev;S.t=0;$('paste').value='';addIds(d.items.slice(0,MAX));load(false)}catch(e){alert('Paste the backup text into the box above first')}};
 addEventListener('pagehide',()=>{try{if(ready)S.t=P.getCurrentTime();save()}catch(e){}});
