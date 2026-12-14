@@ -4,8 +4,8 @@
 <meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#0b0b14">
 <link rel="manifest" href="manifest.json"><link rel="icon" href="icon-192.png">
 <style>
-:root{--tx:#eef0ff;--mut:#9aa0c3;--g:linear-gradient(135deg,#8b5cf6,#06b6d4);--card:rgba(255,255,255,.06);--bd:rgba(255,255,255,.12)}
-*{box-sizing:border-box}[hidden]{display:none!important}body{margin:0;color:var(--tx);font:15px system-ui,sans-serif;background:radial-gradient(900px 500px at 10% -10%,#3b1d8f55,transparent),radial-gradient(800px 500px at 100% 0,#0e7490449,transparent),#0b0b14;min-height:100vh;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
+:root{color-scheme:dark;--tx:#eef0ff;--mut:#9aa0c3;--g:linear-gradient(135deg,#8b5cf6,#06b6d4);--card:rgba(255,255,255,.06);--bd:rgba(255,255,255,.12)}
+*{box-sizing:border-box}[hidden]{display:none!important}body{margin:0;color:var(--tx);font:15px system-ui,sans-serif;background:radial-gradient(900px 500px at 10% -10%,#3b1d8f55,transparent),radial-gradient(800px 500px at 100% 0,#0e749044,transparent),#0b0b14;min-height:100vh;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
 main{max-width:720px;margin:0 auto;padding:12px}
 .card{background:var(--card);border:1px solid var(--bd);border-radius:18px;padding:14px;margin-bottom:12px;backdrop-filter:blur(14px)}
 header{display:flex;align-items:center;gap:10px;margin-bottom:12px}h1{flex:1;margin:0;font-size:20px;background:var(--g);-webkit-background-clip:text;background-clip:text;color:transparent}
@@ -19,11 +19,11 @@ h2{font-size:15px;margin:0 0 8px}.m{color:var(--mut);font-size:13px}#now{font-we
 ul{list-style:none;margin:0;padding:0;max-height:50vh;overflow:auto}li{display:flex;gap:8px;align-items:center;padding:9px 6px;border-bottom:1px solid var(--bd);cursor:pointer}
 li.cur{background:#8b5cf633;border-radius:10px}li span{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}li b{color:var(--mut);font-weight:400;min-width:32px;text-align:right}li i{font-style:normal;color:var(--mut);padding:0 6px}
 #login{position:fixed;inset:0;background:#0b0b14;z-index:9;display:flex;align-items:center;justify-content:center;padding:20px}#login .card{width:100%;max-width:380px;text-align:center}
-dialog{background:#15152a;color:var(--tx);border:1px solid var(--bd);border-radius:18px;width:min(92vw,400px)}dialog::backdrop{background:#000a}
+select option{background:#15152a;color:#eef0ff}dialog{background:#15152a;color:var(--tx);border:1px solid var(--bd);border-radius:18px;width:min(92vw,400px)}dialog::backdrop{background:#000a}
 #toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#1e1b4b;border:1px solid var(--bd);padding:10px 16px;border-radius:14px;opacity:0;transition:.3s;pointer-events:none;z-index:20;max-width:90vw}
 </style></head><body>
 <div id="login"><div class="card"><h1 style="font-size:28px">🎧 Playlist Player</h1><p class="m">Enter your name</p>
-<input id="nm" placeholder="Your name" autocomplete="off"><div class="row"><button id="li" class="p">Log in</button><button id="ca">Create account</button></div><p id="lm" class="m"></p></div></div>
+<input id="nm" placeholder="Your name" autocomplete="off"><div class="row"><button id="li" class="p">Log in</button><button id="ca">Create account</button></div><p id="lm" class="m"></p><details style="text-align:left"><summary class="m">☁ Cloud sync (same account on any phone)</summary><input id="fp" placeholder="Firebase Project ID" style="margin-top:8px"><input id="fk" placeholder="Firebase Web API key" style="margin-top:8px"><button id="fs" style="width:100%;margin-top:8px">Save cloud settings</button></details></div></div>
 <main id="app" hidden>
 <header><h1>🎧 Playlist Player</h1><span class="m" id="who"></span><button id="out" style="flex:0">Log out</button></header>
 <div class="card"><div class="row" style="margin:0"><select id="pls" style="flex:3"></select><button id="np">＋</button><button id="ed">✎</button><button id="sy" title="Check YouTube for new videos">⟳</button></div></div>
@@ -42,17 +42,35 @@ dialog{background:#15152a;color:var(--tx);border:1px solid var(--bd);border-radi
 const MAX=1000,$=i=>document.getElementById(i),LS=localStorage;
 const norm=n=>n.trim().replace(/\s+/g,' ').toLowerCase(),ak=n=>'ytp.a.'+norm(n);
 let A,S,KEY=LS.getItem('ytp.key')||'',P,ready=false,tick,editing=null;
-const save=()=>{try{LS.setItem(ak(A.name),JSON.stringify(A))}catch(e){}};
+const save=()=>{try{LS.setItem(ak(A.name),JSON.stringify(A))}catch(e){}cloudSave()};
 const mk=(name,src='')=>({id:Date.now().toString(36)+Math.random().toString(36).slice(2,5),name,src,items:[],idx:0,t:0,rev:false,rm:[],sync:0});
 function toast(m){const t=$('toast');t.textContent=m;t.style.opacity=1;clearTimeout(t._h);t._h=setTimeout(()=>t.style.opacity=0,3500)}
-function login(name,create){name=name.trim().replace(/\s+/g,' ');if(!name)return 'Enter a name';const ex=LS.getItem(ak(name));
-  if(create){if(ex)return 'That name is already taken';A={name,pls:[],cur:''};
-    try{const o=JSON.parse(LS.getItem('ytp.v1'));if(o&&o.items&&o.items.length&&!LS.getItem('ytp.mig')){const p=mk('My playlist');Object.assign(p,{items:o.items,idx:o.idx||0,t:o.t||0,rev:!!o.rev});A.pls.push(p);LS.setItem('ytp.mig','1')}}catch(e){}
-    if(!A.pls.length)A.pls.push(mk('My playlist'));A.cur=A.pls[0].id;save()}
-  else{if(!ex)return 'No account with that name. Tap Create account.';A=JSON.parse(ex)}
-  LS.setItem('ytp.last',A.name);$('login').hidden=true;$('app').hidden=false;$('who').textContent=A.name;setCur(A.cur);return ''}
-$('li').onclick=()=>$('lm').textContent=login($('nm').value,false);$('ca').onclick=()=>$('lm').textContent=login($('nm').value,true);
+const FB=()=>{try{return JSON.parse(LS.getItem('ytp.fb'))}catch(e){return null}};
+const did=n=>'u_'+encodeURIComponent(norm(n)).replace(/%/g,'_');
+const fbu=(c,n,q='')=>`https://firestore.googleapis.com/v1/projects/${c.p}/databases/(default)/documents/users${n?'/'+did(n):''}?${q}key=${c.k}`;
+const pack=a=>JSON.stringify({...a,pls:a.pls.map(p=>({...p,items:p.items.map(x=>x.id)}))});
+const unpack=(s,tm={})=>{const a=JSON.parse(s);a.pls.forEach(p=>p.items=p.items.map(i=>typeof i==='string'?{id:i,t:tm[i]||''}:i));return a};
+const body=a=>JSON.stringify({fields:{data:{stringValue:pack(a)}}});
+const HJ={'Content-Type':'application/json'};let cst=0;
+function cloudNow(){const c=FB();if(!c||!A)return;fetch(fbu(c,A.name,'updateMask.fieldPaths=data&'),{method:'PATCH',headers:HJ,body:body(A),keepalive:true}).catch(()=>{})}
+function cloudSave(){if(!FB()||!A||cst)return;cst=setTimeout(()=>{cst=0;cloudNow()},15000)}
+function newAcct(name){const a={name,pls:[],cur:''};try{const o=JSON.parse(LS.getItem('ytp.v1'));if(o&&o.items&&o.items.length&&!LS.getItem('ytp.mig')){const p=mk('My playlist');Object.assign(p,{items:o.items,idx:o.idx||0,t:o.t||0,rev:!!o.rev});a.pls.push(p);LS.setItem('ytp.mig','1')}}catch(e){}
+  if(!a.pls.length)a.pls.push(mk('My playlist'));a.cur=a.pls[0].id;return a}
+async function login(name,create){name=name.trim().replace(/\s+/g,' ');if(!name)return 'Enter a name';const c=FB(),loc=LS.getItem(ak(name));
+  try{if(c){
+      if(create){const a=loc?JSON.parse(loc):newAcct(name);const r=await fetch(fbu(c,'','documentId='+did(name)+'&'),{method:'POST',headers:HJ,body:body(a)});
+        if(r.status===409)return 'That name is already taken';if(!r.ok)return 'Cloud error '+r.status+'. Check your cloud setup.';A=a}
+      else{const r=await fetch(fbu(c,name));if(r.status===404)return 'No account with that name. Tap Create account.';if(!r.ok)throw new Error('error '+r.status);
+        const d=await r.json(),tm={};if(loc)JSON.parse(loc).pls.forEach(p=>p.items.forEach(x=>{if(x.t)tm[x.id]=x.t}));A=unpack(d.fields.data.stringValue,tm)}
+    }else{if(create){if(loc)return 'That name is already taken';A=newAcct(name)}else{if(!loc)return 'No account with that name. Tap Create account.';A=JSON.parse(loc)}}
+  }catch(e){if(c&&loc&&!create)A=JSON.parse(loc);else return 'Could not reach cloud: '+e.message}
+  try{LS.setItem(ak(A.name),JSON.stringify(A))}catch(e){}LS.setItem('ytp.last',A.name);
+  $('login').hidden=true;$('app').hidden=false;$('who').textContent=A.name+(c?' ☁':'');setCur(A.cur);return ''}
+$('li').onclick=async()=>{$('lm').textContent='…';$('lm').textContent=await login($('nm').value,false)};
+$('ca').onclick=async()=>{$('lm').textContent='…';$('lm').textContent=await login($('nm').value,true)};
 $('nm').onkeydown=e=>{if(e.key==='Enter')$('li').click()};
+{const c=FB();if(c){$('fp').value=c.p;$('fk').value=c.k}}
+$('fs').onclick=()=>{const p=$('fp').value.trim(),k=$('fk').value.trim();if(p&&k){LS.setItem('ytp.fb',JSON.stringify({p,k}));$('lm').textContent='Cloud sync saved'}else{LS.removeItem('ytp.fb');$('lm').textContent='Cloud sync off (this phone only)'}};
 $('out').onclick=()=>{LS.removeItem('ytp.last');location.reload()};
 function setCur(id){S=A.pls.find(p=>p.id===id)||A.pls[0];A.cur=S.id;save();renderAll();if(ready)load(false);syncPl(S,false)}
 function renderAll(){$('pls').innerHTML=A.pls.map(p=>`<option value="${p.id}" ${p.id===S.id?'selected':''}>${p.name.replace(/</g,'&lt;')} (${p.items.length})</option>`).join('');render()}
@@ -111,8 +129,8 @@ async function addFrom(text){const lists=[...new Set([...text.matchAll(/[?&]list
 $('add').onclick=async()=>{const t=$('paste').value;if(!t.trim())return;const b=$('add');b.disabled=true;b.textContent='Adding…';try{await addFrom(t);$('paste').value=''}finally{b.disabled=false;b.textContent='Add'}};
 $('clear').onclick=()=>{if(confirm('Remove all videos from this playlist?')){S.items=[];S.idx=0;S.t=0;save();renderAll();ready&&P.stopVideo()}};
 $('key').value=KEY;$('key').onchange=e=>{KEY=e.target.value.trim();LS.setItem('ytp.key',KEY)};
-addEventListener('pagehide',()=>{try{if(ready&&S)S.t=P.getCurrentTime();if(A)save()}catch(e){}});
+addEventListener('pagehide',()=>{try{if(ready&&S)S.t=P.getCurrentTime();if(A){save();cloudNow()}}catch(e){}});
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&S)syncPl(S,false)});
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
-const last=LS.getItem('ytp.last');if(last&&LS.getItem(ak(last)))login(last,false);
+const last=LS.getItem('ytp.last');if(last)login(last,false).then(m=>{if(m)$('lm').textContent=m});
 </script></body></html>
