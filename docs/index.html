@@ -38,7 +38,7 @@ select option{background:#15152a;color:#eef0ff}dialog{background:#15152a;color:v
 <div class="row"><button id="ds" class="p">Save</button><button id="dd">Delete</button><button id="dc">Cancel</button></div></dialog>
 <div id="toast"></div>
 <script>
-const MAX=1000,$=i=>document.getElementById(i),LS=localStorage;
+const MAX=1000,$=i=>document.getElementById(i),LS=localStorage,TT={};
 const norm=n=>n.trim().replace(/\s+/g,' ').toLowerCase(),ak=n=>'ytp.a.'+norm(n);
 let A,S,KEY=LS.getItem('ytp.key')||'',P,ready=false,tick,editing=null;
 const save=()=>{try{LS.setItem(ak(A.name),JSON.stringify(A))}catch(e){}cloudSave()};
@@ -47,7 +47,7 @@ function toast(m){const t=$('toast');t.textContent=m;t.style.opacity=1;clearTime
 const DEF={p:'c-player-c7ae1',k:'AIzaSyCnbS7AkxWTCmmNhZ9H1pDeZ9FKjSNxLDQ'};const FB=()=>DEF;
 const did=n=>'u_'+encodeURIComponent(norm(n)).replace(/%/g,'_');
 const fbu=(c,n,q='')=>`https://firestore.googleapis.com/v1/projects/${c.p}/databases/(default)/documents/users${n?'/'+did(n):''}?${q}key=${c.k}`;
-const pack=a=>JSON.stringify({...a,pls:a.pls.map(p=>({...p,items:p.items.map(x=>x.id)}))});
+const pack=a=>JSON.stringify(a);
 const unpack=(s,tm={})=>{const a=JSON.parse(s);a.pls.forEach(p=>p.items=p.items.map(i=>typeof i==='string'?{id:i,t:tm[i]||''}:i));return a};
 const body=a=>JSON.stringify({fields:{data:{stringValue:pack(a)}}});
 const HJ={'Content-Type':'application/json'};let cst=0;
@@ -69,7 +69,7 @@ $('li').onclick=async()=>{$('lm').textContent='…';$('lm').textContent=await lo
 $('ca').onclick=async()=>{$('lm').textContent='…';$('lm').textContent=await login($('nm').value,true)};
 $('nm').onkeydown=e=>{if(e.key==='Enter')$('li').click()};
 $('out').onclick=()=>{LS.removeItem('ytp.last');location.reload()};
-function setCur(id){S=A.pls.find(p=>p.id===id)||A.pls[0];A.cur=S.id;save();renderAll();if(ready)load(false);syncPl(S,false)}
+function setCur(id){S=A.pls.find(p=>p.id===id)||A.pls[0];A.cur=S.id;save();renderAll();if(ready)load(false);syncPl(S,false);fetchTitles()}
 function renderAll(){$('pls').innerHTML=A.pls.map(p=>`<option value="${p.id}" ${p.id===S.id?'selected':''}>${p.name.replace(/</g,'&lt;')} (${p.items.length})</option>`).join('');render()}
 $('pls').onchange=e=>setCur(e.target.value);
 function openDg(p){editing=p;$('dt').textContent=p?'Edit playlist':'New playlist';$('dn').value=p?p.name:'Playlist '+(A.pls.length+1);$('dl').value=p&&p.src?'https://www.youtube.com/playlist?list='+p.src:'';$('dd').style.display=p?'':'none';$('dg').showModal()}
@@ -80,15 +80,19 @@ $('ds').onclick=()=>{const n=$('dn').value.trim()||'Playlist',src=parseList($('d
 $('dd').onclick=()=>{if(A.pls.length<2)return toast('Keep at least one playlist');if(!confirm('Delete this playlist?'))return;A.pls=A.pls.filter(p=>p!==editing);$('dg').close();setCur(A.pls[0].id)};
 $('sy').onclick=()=>syncPl(S,true);
 const ids=t=>{const o=[],re=/(?:v=|youtu\.be\/|shorts\/|embed\/|live\/)([\w-]{11})|(?:^|[\s,;])([\w-]{11})(?=$|[\s,;])/gm;let m;while((m=re.exec(t)))o.push(m[1]||m[2]);return o};
-function addIds(a,p=S){const have=new Set(p.items.map(x=>x.id));let n=0,skip=0;for(const id of a){if(have.has(id)||p.rm.includes(id))continue;if(p.items.length>=MAX){skip++;continue}p.items.push({id,t:''});have.add(id);n++}save();if(p===S){renderAll();fetchTitles()}return{n,skip}}
+function addIds(a,p=S){const have=new Set(p.items.map(x=>x.id));let n=0,skip=0;for(const id of a){if(have.has(id)||p.rm.includes(id))continue;if(p.items.length>=MAX){skip++;continue}p.items.push({id,t:TT[id]||''});have.add(id);n++}save();if(p===S){renderAll();fetchTitles()}return{n,skip}}
 function render(){$('cnt').textContent=`(${S.items.length}/${MAX})`;const ul=$('list');ul.innerHTML='';
   S.items.forEach((x,i)=>{const li=document.createElement('li');if(i===S.idx)li.className='cur';li.innerHTML='<b>'+(i+1)+'</b><span></span>';li.children[1].textContent=x.t||x.id;
     li.onclick=()=>{S.idx=i;S.t=0;save();load(true)};ul.appendChild(li)});
   $('rev').classList.toggle('on',S.rev);const c=S.items[S.idx];$('now').textContent=c?(c.t||c.id):'Nothing loaded';ytLabel();
   $('pos').textContent=S.items.length?`Track ${S.idx+1} of ${S.items.length} · ${S.rev?'bottom → top':'top → bottom'}`:''}
-let ft=false;async function fetchTitles(){if(ft)return;ft=true;const p=S;
-  for(const x of p.items){if(p!==S)break;if(x.t)continue;try{const r=await fetch('https://www.youtube.com/oembed?format=json&url='+encodeURIComponent('https://www.youtube.com/watch?v='+x.id));x.t=r.ok?(await r.json()).title:x.id}catch(e){x.t=x.id}
-    save();const i=S.items.indexOf(x),li=$('list').children[i];if(li)li.children[1].textContent=x.t;if(i===S.idx)$('now').textContent=x.t;await new Promise(r=>setTimeout(r,250))}ft=false}
+let ft=false,cnt=0;const bad=new Set(),need=x=>!x.t||x.t===x.id;
+async function ytTitle(id){const u=encodeURIComponent('https://www.youtube.com/watch?v='+id);
+  for(const e of['https://www.youtube.com/oembed?format=json&url=','https://noembed.com/embed?url=']){try{const r=await tf(e+u,8000);if(r.ok){const j=await r.json();if(j.title)return j.title}}catch(x){}}return ''}
+async function fetchTitles(){if(ft)return;ft=true;const p=S;
+  for(const x of p.items){if(p!==S)break;if(TT[x.id])x.t=TT[x.id];if(!need(x)||bad.has(x.id))continue;const t=await ytTitle(x.id);if(t)x.t=t;else bad.add(x.id);
+    const i=S.items.indexOf(x),li=$('list').children[i];if(li)li.children[1].textContent=x.t||x.id;if(i===S.idx)$('now').textContent=x.t||x.id;if(++cnt%20===0)save();await new Promise(r=>setTimeout(r,200))}
+  save();ft=false;if(p!==S)fetchTitles()}
 function onYouTubeIframeAPIReady(){P=new YT.Player('player',{playerVars:{playsinline:1,rel:0,origin:location.origin},events:{onReady:()=>{ready=true;if(S)load(false)},onStateChange:st,onError:()=>setTimeout(()=>step(1),800)}})}
 function load(play){const c=S.items[S.idx];render();if(!ready||!c)return;const o={videoId:c.id,startSeconds:Math.floor(S.t||0)};play?P.loadVideoById(o):P.cueVideoById(o);meta()}
 function step(d){if(!S.items.length)return;let n=S.idx+(S.rev?-d:d);if(n<0||n>=S.items.length){if(d>0)n=S.rev?S.items.length-1:0;else n=S.idx}S.idx=n;S.t=0;save();load(true)}
@@ -103,23 +107,23 @@ function chunk(){const n=S.items.length,d=S.rev?-1:1,o=[];for(let i=S.idx;i>=0&&
 function ytLabel(){const c=chunk();$('ytinfo').textContent=c.length?`Opens videos ${Math.min(c[0],c.at(-1))+1}–${Math.max(c[0],c.at(-1))+1} on youtube.com (50 per link). Tap "Next 50" when done.`:''}
 $('yt').onclick=()=>{const c=chunk();if(!c.length)return;if(ready)try{P.pauseVideo()}catch(e){}location.href='https://www.youtube.com/watch_videos?video_ids='+c.map(i=>S.items[i].id).join(',')};
 $('nx50').onclick=()=>{if(!S.items.length)return;let n=S.idx+(S.rev?-50:50);if(n<0||n>=S.items.length)n=S.rev?S.items.length-1:0;S.idx=n;S.t=0;save();render();if(ready)load(false)};
-async function fetchPlaylist(list,key){let tok='',got=[];while(got.length<MAX){const r=await fetch(`https://www.googleapis.com/youtube/v3/playlistItems?part=contentDetails,status&maxResults=50&playlistId=${list}&key=${key}${tok?'&pageToken='+tok:''}`);const d=await r.json();if(d.error)throw new Error(d.error.message);
-  got.push(...d.items.filter(i=>i.status&&['public','unlisted'].includes(i.status.privacyStatus)&&i.contentDetails.videoId).map(i=>i.contentDetails.videoId));tok=d.nextPageToken;if(!tok)break}return got}
+async function fetchPlaylist(list,key){let tok='',got=[];while(got.length<MAX){const r=await fetch(`https://www.googleapis.com/youtube/v3/playlistItems?part=contentDetails,status,snippet&maxResults=50&playlistId=${list}&key=${key}${tok?'&pageToken='+tok:''}`);const d=await r.json();if(d.error)throw new Error(d.error.message);
+  const ok=d.items.filter(i=>i.status&&['public','unlisted'].includes(i.status.privacyStatus)&&i.contentDetails.videoId);ok.forEach(i=>{if(i.snippet&&i.snippet.title)TT[i.contentDetails.videoId]=i.snippet.title});got.push(...ok.map(i=>i.contentDetails.videoId));tok=d.nextPageToken;if(!tok)break}return got}
 const tf=(u,ms=9000)=>{const c=new AbortController(),t=setTimeout(()=>c.abort(),ms);return fetch(u,{signal:c.signal}).finally(()=>clearTimeout(t))};
 const jf=async u=>{const r=await tf(u);if(!r.ok)throw new Error('http '+r.status);return r.json()};
 async function viaPiped(api,l){let got=[],np=null,f=true;while(got.length<MAX){const d=await jf(f?`${api}/playlists/${l}`:`${api}/nextpage/playlists/${l}?nextpage=${encodeURIComponent(np)}`);if(d.error)throw new Error(d.error);
-  got.push(...(d.relatedStreams||[]).map(v=>((v.url||'').split('v=')[1]||'').slice(0,11)).filter(x=>x.length===11));f=false;np=d.nextpage;if(!np)break}if(!got.length)throw new Error('empty');return got}
-async function viaInv(b,l){let got=[];for(let p=1;got.length<MAX&&p<=12;p++){const d=await jf(`${b}/api/v1/playlists/${l}?page=${p}`);const v=(d.videos||[]).map(x=>x.videoId).filter(Boolean);if(!v.length)break;got.push(...v);if(d.videoCount&&got.length>=d.videoCount)break}if(!got.length)throw new Error('empty');return got}
+  for(const v of d.relatedStreams||[]){const id=((v.url||'').split('v=')[1]||'').slice(0,11);if(id.length===11){got.push(id);if(v.title)TT[id]=v.title}}f=false;np=d.nextpage;if(!np)break}if(!got.length)throw new Error('empty');return got}
+async function viaInv(b,l){let got=[];for(let p=1;got.length<MAX&&p<=12;p++){const d=await jf(`${b}/api/v1/playlists/${l}?page=${p}`);(d.videos||[]).forEach(x=>{if(x.videoId&&x.title)TT[x.videoId]=x.title});const v=(d.videos||[]).map(x=>x.videoId).filter(Boolean);if(!v.length)break;got.push(...v);if(d.videoCount&&got.length>=d.videoCount)break}if(!got.length)throw new Error('empty');return got}
 async function noKey(l){let pl=[];try{pl=(await jf('https://piped-instances.kavin.rocks/')).map(x=>x.api_url).filter(Boolean)}catch(e){}
   for(const a of[...new Set([...pl.slice(0,6),'https://pipedapi.kavin.rocks'])]){try{return await viaPiped(a,l)}catch(e){}}
   let il=[];try{il=(await jf('https://api.invidious.io/instances.json?sort_type=health')).filter(x=>x[1]&&x[1].api&&x[1].type==='https').map(x=>x[1].uri).slice(0,5)}catch(e){}
   for(const b of il){try{return await viaInv(b,l)}catch(e){}}throw new Error('free import servers did not respond')}
 async function getList(l){if(KEY){try{return await fetchPlaylist(l,KEY)}catch(e){}}return noKey(l)}
-async function syncPl(p,manual){if(!p.src)return;if(!manual&&Date.now()-p.sync<120000)return;
+async function syncPl(p,manual){if(!p.src)return;if(!manual&&Date.now()-p.sync<120000&&p.items.every(x=>x.t&&x.t!==x.id))return;
   try{if(manual)toast('Checking YouTube…');const g=[...new Set(await getList(p.src))].slice(0,MAX);if(!g.length)throw new Error('got an empty list');
     const old=p.items,tm=new Map(old.map(x=>[x.id,x.t])),cur=old[p.idx]&&old[p.idx].id,os=new Set(old.map(x=>x.id)),gs=new Set(g);
     const add=g.filter(i=>!os.has(i)).length,del=old.filter(x=>!gs.has(x.id)).length,was=!old.length;
-    p.items=g.map(id=>({id,t:tm.get(id)||''}));let ni=cur?g.indexOf(cur):-1;const gone=ni<0;if(gone)ni=Math.min(p.idx,g.length-1);p.idx=Math.max(0,ni);p.sync=Date.now();save();
+    p.items=g.map(id=>({id,t:TT[id]||(tm.get(id)!==id&&tm.get(id))||''}));let ni=cur?g.indexOf(cur):-1;const gone=ni<0;if(gone)ni=Math.min(p.idx,g.length-1);p.idx=Math.max(0,ni);p.sync=Date.now();save();
     if(p===S){renderAll();fetchTitles();if(ready&&(was||gone))load(false)}
     if(add||del)toast(`"${p.name}": ${add} added, ${del} removed`);else if(manual)toast('Already up to date')}
   catch(e){if(manual)toast('Sync failed: '+e.message)}}
