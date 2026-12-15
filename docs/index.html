@@ -1,33 +1,35 @@
 <!DOCTYPE html>
 <html lang="en"><head>
 <meta charset="utf-8"><title>16C Player</title>
-<meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#0b0b14">
+<meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#121212">
 <link rel="manifest" href="manifest.json"><link rel="icon" href="icon-192.png">
 <style>
-:root{color-scheme:dark;--tx:#eef0ff;--mut:#9aa0c3;--g:linear-gradient(135deg,#8b5cf6,#06b6d4);--card:rgba(255,255,255,.06);--bd:rgba(255,255,255,.12)}
-*{box-sizing:border-box}[hidden]{display:none!important}body{margin:0;color:var(--tx);font:15px system-ui,sans-serif;background:radial-gradient(900px 500px at 10% -10%,#3b1d8f55,transparent),radial-gradient(800px 500px at 100% 0,#0e749044,transparent),#0b0b14;min-height:100vh;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
+:root{color-scheme:dark;--tx:#fff;--mut:#b3b3b3;--g:#1db954;--card:#181818}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;color:var(--tx);font:15px/1.4 system-ui,-apple-system,"Segoe UI",sans-serif;background:linear-gradient(#2d2d2d,#121212 360px) #121212;min-height:100vh;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
 main{max-width:720px;margin:0 auto;padding:12px}
-.card{background:var(--card);border:1px solid var(--bd);border-radius:18px;padding:14px;margin-bottom:12px;backdrop-filter:blur(14px)}
-header{display:flex;align-items:center;gap:10px;margin-bottom:12px}h1{flex:1;margin:0;font-size:20px;background:var(--g);-webkit-background-clip:text;background-clip:text;color:transparent}
-#pw{position:relative;aspect-ratio:16/9;background:#000;border-radius:14px;overflow:hidden;box-shadow:0 10px 40px #8b5cf655}#player{position:absolute;inset:0;width:100%;height:100%}
-button,select{font:inherit;color:var(--tx);background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:9px 12px}button{cursor:pointer}button:active{transform:scale(.97)}
-button.p{background:var(--g);border:0;font-weight:600}button.on{outline:2px solid #06b6d4}
-.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}.row>*{flex:1;min-width:60px}
-#pp{flex:2;font-size:17px}
-textarea,input{width:100%;font:inherit;color:var(--tx);background:#0006;border:1px solid var(--bd);border-radius:12px;padding:10px}textarea{min-height:70px}
-h2{font-size:15px;margin:0 0 8px}.m{color:var(--mut);font-size:13px}#now{font-weight:700;margin-top:12px;font-size:17px}
-ul{list-style:none;margin:0;padding:0;max-height:50vh;overflow:auto}li{display:flex;gap:8px;align-items:center;padding:9px 6px;border-bottom:1px solid var(--bd);cursor:pointer}
-li.cur{background:#8b5cf633;border-radius:10px}li span{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}li b{color:var(--mut);font-weight:400;min-width:32px;text-align:right}li i{font-style:normal;color:var(--mut);padding:0 6px}
-#login{position:fixed;inset:0;background:#0b0b14;z-index:9;display:flex;align-items:center;justify-content:center;padding:20px}#login .card{width:100%;max-width:380px;text-align:center}
-select option{background:#15152a;color:#eef0ff}dialog{background:#15152a;color:var(--tx);border:1px solid var(--bd);border-radius:18px;width:min(92vw,400px)}dialog::backdrop{background:#000a}
-#toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#1e1b4b;border:1px solid var(--bd);padding:10px 16px;border-radius:14px;opacity:0;transition:.3s;pointer-events:none;z-index:20;max-width:90vw}
+.card{background:var(--card);border-radius:10px;padding:14px;margin-bottom:12px}
+header{display:flex;align-items:center;gap:10px;margin-bottom:12px}h1{flex:1;margin:0;font-size:22px;font-weight:800}
+#pw{position:relative;aspect-ratio:16/9;background:#000;border-radius:8px;overflow:hidden;box-shadow:0 8px 24px #0008}#player{position:absolute;inset:0;width:100%;height:100%}
+button,select{font:inherit;color:var(--tx);background:#2a2a2a;border:0;border-radius:500px;padding:10px 14px;font-weight:600}button{cursor:pointer;transition:.15s}button:hover{background:#3a3a3a}button:active{transform:scale(.96)}
+button.p{background:var(--g);color:#000;font-weight:700}button.p:hover{background:#1ed760}button.on{color:var(--g);box-shadow:inset 0 0 0 2px var(--g)}
+#prev,#next,#fx{background:none;font-size:20px}select{border-radius:8px}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}.row>*{flex:1;min-width:56px}#pp{flex:2;font-size:17px}
+textarea,input{width:100%;font:inherit;color:var(--tx);background:#2a2a2a;border:0;border-radius:6px;padding:10px}textarea{min-height:70px}input:focus,textarea:focus{outline:2px solid #fff4}
+input[type=range]{accent-color:var(--g);background:none;padding:0}
+h2{font-size:17px;font-weight:800;margin:0 0 8px}.m{color:var(--mut);font-size:13px}#now{font-weight:800;margin-top:12px;font-size:18px}
+ul{list-style:none;margin:0;padding:0;max-height:55vh;overflow:auto}li{display:flex;gap:10px;align-items:center;padding:8px;border-radius:6px;cursor:pointer}li:hover{background:#ffffff14}
+li.cur{background:#ffffff1f}li.cur span{color:var(--g);font-weight:700}li span{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}li b{color:var(--mut);font-weight:400;min-width:32px;text-align:right}
+#login{position:fixed;inset:0;background:linear-gradient(#1f4d33,#121212 65%);z-index:9;display:flex;align-items:center;justify-content:center;padding:20px}#login .card{width:100%;max-width:380px;text-align:center;background:#000a}
+dialog{background:#282828;color:var(--tx);border:0;border-radius:12px;width:min(92vw,400px)}dialog::backdrop{background:#000b}select option{background:#282828}
+#toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#fff;color:#000;font-weight:600;padding:10px 16px;border-radius:8px;opacity:0;transition:.3s;pointer-events:none;z-index:20;max-width:90vw}
 </style></head><body>
 <div id="login"><div class="card"><h1 style="font-size:28px">🎧 16C Player</h1><p class="m">Enter your name</p>
 <input id="nm" placeholder="Your name" autocomplete="off"><div class="row"><button id="li" class="p">Log in</button><button id="ca">Create account</button></div><p id="lm" class="m"></p></div></div>
 <main id="app" hidden>
 <header><h1>🎧 16C Player</h1><span class="m" id="who"></span><button id="out" style="flex:0">Log out</button></header>
 <div class="card"><div class="row" style="margin:0"><select id="pls" style="flex:3"></select><button id="np">＋</button><button id="ed">✎</button><button id="sy" title="Check YouTube for new videos">⟳</button></div></div>
-<div class="card"><div id="pw"><div id="player"></div></div><div id="now">Nothing loaded</div><div class="m" id="pos"></div>
+<div class="card"><div id="pw"><div id="player"></div></div><div id="now">Nothing loaded</div><div class="m" id="pos"></div><div class="row" style="align-items:center;margin-top:8px"><span class="m" id="t1" style="flex:0 0 40px">0:00</span><input type="range" id="sk" min="0" max="1000" value="0" style="flex:8"><span class="m" id="t2" style="flex:0 0 40px;text-align:right">0:00</span></div>
 <div class="row"><button id="prev">⏮</button><button id="pp" class="p">▶ Play</button><button id="next">⏭</button><button id="rev">⬆ Bottom→Top</button><button id="fx" title="Reload player if sound or buttons stop working" style="flex:0 0 auto">🔄</button></div>
 <div class="row"><button id="yt" class="p">📱 Play in YouTube (screen off)</button><button id="nx50" style="flex:0 0 auto">Next 50 ⏭</button></div><div class="m" id="ytinfo" style="margin-top:6px"></div></div>
 <div class="card"><h2>Add videos <span class="m" id="cnt"></span></h2><textarea id="paste" placeholder="Paste video links, IDs, or playlist links"></textarea>
@@ -82,7 +84,10 @@ function setCur(id){S=A.pls.find(p=>p.id===id)||A.pls[0];A.cur=S.id;lp=Math.floo
 function renderAll(){$('pls').innerHTML=A.pls.map(p=>`<option value="${p.id}" ${p.id===S.id?'selected':''}>${p.name.replace(/</g,'&lt;')} (${p.items.length})</option>`).join('');render()}
 $('pls').onchange=e=>setCur(e.target.value);
 function openDg(p){editing=p;$('dt').textContent=p?'Edit playlist':'New playlist';$('dn').value=p?p.name:'Playlist '+(A.pls.length+1);$('dl').value=p&&p.src?'https://www.youtube.com/playlist?list='+p.src:'';$('dd').style.display=p?'':'none';$('dg').showModal()}
-$('np').onclick=()=>{if(A.pls.length>=MAXPL)return toast('Maximum '+MAXPL+' playlists');openDg(null)};$('fx').onclick=fixPlayer;$('pgp').onclick=()=>{lp--;renderList()};$('pgn').onclick=()=>{lp++;renderList()};$('ed').onclick=()=>openDg(S);$('dc').onclick=()=>$('dg').close();
+$('np').onclick=()=>{if(A.pls.length>=MAXPL)return toast('Maximum '+MAXPL+' playlists');openDg(null)};const fmt=t=>{t=Math.max(0,t|0);return(t/60|0)+':'+String(t%60).padStart(2,'0')};let sd=false;
+$('sk').oninput=()=>{sd=true};$('sk').onchange=()=>{try{if(alive()){const d=P.getDuration();if(d)P.seekTo(d*$('sk').value/1000,true)}}catch(e){}sd=false};
+setInterval(()=>{if(sd||!alive())return;try{const d=P.getDuration(),c=P.getCurrentTime();if(d>0){$('sk').value=c/d*1000;$('t1').textContent=fmt(c);$('t2').textContent=fmt(d)}}catch(e){}},500);
+$('fx').onclick=fixPlayer;$('pgp').onclick=()=>{lp--;renderList()};$('pgn').onclick=()=>{lp++;renderList()};$('ed').onclick=()=>openDg(S);$('dc').onclick=()=>$('dg').close();
 const parseList=u=>{const m=u.match(/list=([\w-]+)/);return m?m[1]:''};
 $('ds').onclick=()=>{const n=$('dn').value.trim()||'Playlist',src=parseList($('dl').value);
   if(editing){editing.name=n;editing.src=src;save();renderAll();syncPl(editing,true)}else{const p=mk(n,src);A.pls.push(p);$('dg').close();setCur(p.id);return syncPl(p,true)}$('dg').close()};
@@ -136,7 +141,7 @@ async function noKey(l){let pl=[];try{pl=(await jf('https://piped-instances.kavi
   let il=[];try{il=(await jf('https://api.invidious.io/instances.json?sort_type=health')).filter(x=>x[1]&&x[1].api&&x[1].type==='https').map(x=>x[1].uri).slice(0,5)}catch(e){}
   for(const b of il){try{return await viaInv(b,l)}catch(e){}}throw new Error('free import servers did not respond')}
 let lastMode='';
-async function getList(l){if(KEY){try{const g=await fetchPlaylist(l,KEY);lastMode='api';return g}catch(e){}}lastMode='free';return noKey(l)}
+async function getList(l){let ae='';if(KEY){try{const g=await fetchPlaylist(l,KEY);lastMode='api';return g}catch(e){ae=e.message}}lastMode='free';try{return await noKey(l)}catch(e){throw new Error(ae?'API key error: '+ae:e.message+(KEY?'':' (no API key saved: paste it in the API key box first)'))}}
 async function syncPl(p,manual){if(!p.src){if(manual){toast('No YouTube link saved for this playlist. Paste it here.');openDg(p)}return}if(!manual&&Date.now()-p.sync<120000&&p.items.every(x=>x.t&&x.t!==x.id))return;
   try{if(manual)toast('Checking YouTube…');const g0=[...new Set(await getList(p.src))].slice(0,MAX);if(!g0.length)throw new Error('got an empty list');const full=lastMode==='api',oi=p.items.map(x=>x.id),ho=new Set(oi),g=full?g0:[...oi,...g0.filter(i=>!ho.has(i))].slice(0,MAX);
     const old=p.items,tm=new Map(old.map(x=>[x.id,x.t])),cur=old[p.idx]&&old[p.idx].id,os=new Set(old.map(x=>x.id)),gs=new Set(g);
@@ -150,7 +155,7 @@ async function addFrom(text){const lists=[...new Set([...text.matchAll(/[?&]list
   const was=!S.items.length,r=addIds(all);let m=`Added ${r.n} videos.`;if(r.skip)m+=` ${r.skip} skipped: limit is ${MAX}.`;if(lists.length||r.skip)alert(m+'\n'+notes.join('\n'));if(ready&&was&&S.items.length)load(false)}
 $('add').onclick=async()=>{const t=$('paste').value;if(!t.trim())return;const b=$('add');b.disabled=true;b.textContent='Adding…';try{await addFrom(t);$('paste').value=''}finally{b.disabled=false;b.textContent='Add'}};
 $('clear').onclick=()=>{if(confirm('Remove all videos from this playlist?')){S.items=[];S.idx=0;S.t=0;save();renderAll();ready&&P.stopVideo()}};
-$('key').value=KEY;$('key').onchange=e=>{KEY=e.target.value.trim();LS.setItem('ytp.key',KEY);if(A){A.key=KEY;save()}};
+$('key').value=KEY;$('key').oninput=e=>{KEY=e.target.value.trim();LS.setItem('ytp.key',KEY);if(A){A.key=KEY;save()}};
 addEventListener('pagehide',savePos);addEventListener('pageshow',e=>{if(e.persisted)setTimeout(fixPlayer,300)});
 document.addEventListener('visibilitychange',()=>{if(document.hidden)savePos();else if(S){setTimeout(()=>{if(everReady&&!alive())fixPlayer();else try{if(P.isMuted())P.unMute()}catch(e){}},700);cloudPull(A.name);syncPl(S,false)}});
 if(window.YT&&YT.Player)onYouTubeIframeAPIReady();else{const y=document.createElement('script');y.src='https://www.youtube.com/iframe_api';document.head.appendChild(y)}
