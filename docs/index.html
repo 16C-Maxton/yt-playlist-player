@@ -54,19 +54,22 @@ const pack=a=>ser(a);
 const unpack=s=>deser(s);
 const body=a=>JSON.stringify({fields:{data:{stringValue:pack(a)}}});
 const HJ={'Content-Type':'application/json'};let cst=0;
-function cloudNow(){const c=FB();if(!c||!A)return;const b=body(A);if(b.length>1e6)return toast('Account too large for cloud sync');fetch(fbu(c,A.name,'updateMask.fieldPaths=data&'),{method:'PATCH',headers:HJ,body:b,keepalive:b.length<60000}).catch(()=>{})}
+function cloudNow(){const c=FB();if(!c||!A)return;const ts0=A.ts,b=body(A);if(b.length>1e6)return toast('Account too large for cloud sync');fetch(fbu(c,A.name,'updateMask.fieldPaths=data&'),{method:'PATCH',headers:HJ,body:b,keepalive:b.length<60000}).then(r=>{if(r.ok&&A)A.cts=Math.max(A.cts||0,ts0)}).catch(()=>{})}
 function cloudSave(){if(!FB()||!A||cst)return;cst=setTimeout(()=>{cst=0;cloudNow()},15000)}
 function newAcct(name){const a={name,pls:[],cur:''};try{const o=JSON.parse(LS.getItem('ytp.v1'));if(o&&o.items&&o.items.length&&!LS.getItem('ytp.mig')){const p=mk('My playlist');Object.assign(p,{items:o.items,idx:o.idx||0,t:o.t||0,rev:!!o.rev});a.pls.push(p);LS.setItem('ytp.mig','1')}}catch(e){}
   if(!a.pls.length)a.pls.push(mk('My playlist'));a.cur=a.pls[0].id;return a}
-function enter(){try{LS.setItem(ak(A.name),ser(A))}catch(e){}LS.setItem('ytp.last',A.name);$('login').hidden=true;$('app').hidden=false;$('who').textContent=A.name+' ☁';setCur(A.cur)}
+function enter(){if(A.key){KEY=A.key;LS.setItem('ytp.key',KEY)}else if(KEY)A.key=KEY;$('key').value=KEY;try{LS.setItem(ak(A.name),ser(A))}catch(e){}LS.setItem('ytp.last',A.name);$('login').hidden=true;$('app').hidden=false;$('who').textContent=A.name+' ☁';setCur(A.cur)}
 async function cloudPull(name){try{const c=FB(),r=await fetch(fbu(c,name));if(r.status===404){cloudNow();return}if(!r.ok)return;const n=deser((await r.json()).fields.data.stringValue);
-  if((n.ts||0)>(A.ts||0)+1000){const cur=S&&S.id;A=n;try{LS.setItem(ak(A.name),ser(A))}catch(e){}setCur(A.pls.find(p=>p.id===cur)?cur:A.cur);toast('Synced from cloud')}}catch(e){}}
+  if((n.ts||0)>(A.cts||0)){const cid=S&&S.items[S.idx]&&S.items[S.idx].id,pid=S&&S.id;n.cts=n.ts;A=n;try{LS.setItem(ak(A.name),ser(A))}catch(e){}
+    if(A.key){KEY=A.key;LS.setItem('ytp.key',KEY);$('key').value=KEY}
+    S=A.pls.find(p=>p.id===pid)||A.pls.find(p=>p.id===A.cur)||A.pls[0];A.cur=S.id;lp=Math.floor(S.idx/PG);renderAll();fetchTitles();
+    const nid=S.items[S.idx]&&S.items[S.idx].id;if(ready&&nid!==cid)load(false);toast('Synced from cloud')}}catch(e){}}
 async function login(name,create){name=name.trim().replace(/\s+/g,' ');if(!name)return 'Enter a name';const c=FB(),loc=LS.getItem(ak(name));
   if(c&&loc&&!create){A=deser(loc);enter();cloudPull(name);return ''}
   try{if(c){
-      if(create){const a=loc?deser(loc):newAcct(name);const r=await fetch(fbu(c,'','documentId='+did(name)+'&'),{method:'POST',headers:HJ,body:body(a)});
+      if(create){const a=loc?deser(loc):newAcct(name);a.ts=a.cts=Date.now();const r=await fetch(fbu(c,'','documentId='+did(name)+'&'),{method:'POST',headers:HJ,body:body(a)});
         if(r.status===409)return 'That name is already taken';if(!r.ok)return 'Cloud error '+r.status+'. Check your cloud setup.';A=a}
-      else{const r=await fetch(fbu(c,name));if(r.status===404){if(!loc)return 'No account with that name. Tap Create account.';const a=deser(loc),r2=await fetch(fbu(c,'','documentId='+did(name)+'&'),{method:'POST',headers:HJ,body:body(a)});if(!r2.ok)return 'Cloud error '+r2.status+'. Check your cloud setup.';A=a}else{if(!r.ok)throw new Error('error '+r.status);
+      else{const r=await fetch(fbu(c,name));if(r.status===404){if(!loc)return 'No account with that name. Tap Create account.';const a=deser(loc);a.ts=a.cts=Date.now();const r2=await fetch(fbu(c,'','documentId='+did(name)+'&'),{method:'POST',headers:HJ,body:body(a)});if(!r2.ok)return 'Cloud error '+r2.status+'. Check your cloud setup.';A=a}else{if(!r.ok)throw new Error('error '+r.status);
         const d=await r.json(),tm={};if(loc)deser(loc).pls.forEach(p=>p.items.forEach(x=>{if(x.t)tm[x.id]=x.t}));A=unpack(d.fields.data.stringValue,tm)}}
     }else{if(create){if(loc)return 'That name is already taken';A=newAcct(name)}else{if(!loc)return 'No account with that name. Tap Create account.';A=deser(loc)}}
   }catch(e){if(c&&loc&&!create)A=deser(loc);else return 'Could not reach cloud: '+e.message}
@@ -84,7 +87,7 @@ const parseList=u=>{const m=u.match(/list=([\w-]+)/);return m?m[1]:''};
 $('ds').onclick=()=>{const n=$('dn').value.trim()||'Playlist',src=parseList($('dl').value);
   if(editing){editing.name=n;editing.src=src;save();renderAll();syncPl(editing,true)}else{const p=mk(n,src);A.pls.push(p);$('dg').close();setCur(p.id);return syncPl(p,true)}$('dg').close()};
 $('dd').onclick=()=>{if(A.pls.length<2)return toast('Keep at least one playlist');if(!confirm('Delete this playlist?'))return;A.pls=A.pls.filter(p=>p!==editing);$('dg').close();setCur(A.pls[0].id)};
-$('sy').onclick=()=>syncPl(S,true);
+$('sy').onclick=async()=>{await cloudPull(A.name);syncPl(S,true)};
 const ids=t=>{const o=[],re=/(?:v=|youtu\.be\/|shorts\/|embed\/|live\/)([\w-]{11})|(?:^|[\s,;])([\w-]{11})(?=$|[\s,;])/gm;let m;while((m=re.exec(t)))o.push(m[1]||m[2]);return o};
 function addIds(a,p=S){const have=new Set(p.items.map(x=>x.id));let n=0,skip=0;for(const id of a){if(have.has(id)||p.rm.includes(id))continue;if(p.items.length>=MAX){skip++;continue}p.items.push({id,t:TT[id]||''});have.add(id);n++}saveTT();save();if(p===S){renderAll();fetchTitles()}return{n,skip}}
 function renderList(){const n=S.items.length,mx=Math.max(0,Math.ceil(n/PG)-1);lp=Math.min(Math.max(lp,0),mx);const from=lp*PG,ul=$('list');ul.innerHTML='';
@@ -132,23 +135,24 @@ async function noKey(l){let pl=[];try{pl=(await jf('https://piped-instances.kavi
   for(const a of[...new Set([...pl.slice(0,6),'https://pipedapi.kavin.rocks'])]){try{return await viaPiped(a,l)}catch(e){}}
   let il=[];try{il=(await jf('https://api.invidious.io/instances.json?sort_type=health')).filter(x=>x[1]&&x[1].api&&x[1].type==='https').map(x=>x[1].uri).slice(0,5)}catch(e){}
   for(const b of il){try{return await viaInv(b,l)}catch(e){}}throw new Error('free import servers did not respond')}
-async function getList(l){if(KEY){try{return await fetchPlaylist(l,KEY)}catch(e){}}return noKey(l)}
+let lastMode='';
+async function getList(l){if(KEY){try{const g=await fetchPlaylist(l,KEY);lastMode='api';return g}catch(e){}}lastMode='free';return noKey(l)}
 async function syncPl(p,manual){if(!p.src){if(manual){toast('No YouTube link saved for this playlist. Paste it here.');openDg(p)}return}if(!manual&&Date.now()-p.sync<120000&&p.items.every(x=>x.t&&x.t!==x.id))return;
-  try{if(manual)toast('Checking YouTube…');const g=[...new Set(await getList(p.src))].slice(0,MAX);if(!g.length)throw new Error('got an empty list');
+  try{if(manual)toast('Checking YouTube…');const g0=[...new Set(await getList(p.src))].slice(0,MAX);if(!g0.length)throw new Error('got an empty list');const full=lastMode==='api',oi=p.items.map(x=>x.id),ho=new Set(oi),g=full?g0:[...oi,...g0.filter(i=>!ho.has(i))].slice(0,MAX);
     const old=p.items,tm=new Map(old.map(x=>[x.id,x.t])),cur=old[p.idx]&&old[p.idx].id,os=new Set(old.map(x=>x.id)),gs=new Set(g);
     const add=g.filter(i=>!os.has(i)).length,del=old.filter(x=>!gs.has(x.id)).length,was=!old.length;
     p.items=g.map(id=>({id,t:TT[id]||(tm.get(id)!==id&&tm.get(id))||''}));let ni=cur?g.indexOf(cur):-1;const gone=ni<0;if(gone)ni=Math.min(p.idx,g.length-1);p.idx=Math.max(0,ni);p.sync=Date.now();saveTT();save();
     if(p===S){renderAll();fetchTitles();if(ready&&(was||gone))load(false)}
-    if(add||del)toast(`"${p.name}": ${add} added, ${del} removed`);else if(manual)toast('Already up to date')}
+    if(add||del)toast(`"${p.name}": ${add} added, ${del} removed`);else if(manual)toast(full?'Already up to date':'No new videos. Without an API key the app only adds videos and never removes.')}
   catch(e){if(manual)toast('Sync failed: '+e.message)}}
 async function addFrom(text){const lists=[...new Set([...text.matchAll(/[?&]list=([\w-]+)/g)].map(m=>m[1]))],all=ids(text.replace(/\S*[?&]list=[\w-]+\S*/g,' ')),notes=[];
   for(const l of lists){try{const g=await getList(l);all.push(...g);notes.push(`Playlist: found ${g.length} videos.`);if(!S.src)S.src=l}catch(e){notes.push('Playlist failed: '+e.message)}}
   const was=!S.items.length,r=addIds(all);let m=`Added ${r.n} videos.`;if(r.skip)m+=` ${r.skip} skipped: limit is ${MAX}.`;if(lists.length||r.skip)alert(m+'\n'+notes.join('\n'));if(ready&&was&&S.items.length)load(false)}
 $('add').onclick=async()=>{const t=$('paste').value;if(!t.trim())return;const b=$('add');b.disabled=true;b.textContent='Adding…';try{await addFrom(t);$('paste').value=''}finally{b.disabled=false;b.textContent='Add'}};
 $('clear').onclick=()=>{if(confirm('Remove all videos from this playlist?')){S.items=[];S.idx=0;S.t=0;save();renderAll();ready&&P.stopVideo()}};
-$('key').value=KEY;$('key').onchange=e=>{KEY=e.target.value.trim();LS.setItem('ytp.key',KEY)};
+$('key').value=KEY;$('key').onchange=e=>{KEY=e.target.value.trim();LS.setItem('ytp.key',KEY);if(A){A.key=KEY;save()}};
 addEventListener('pagehide',savePos);addEventListener('pageshow',e=>{if(e.persisted)setTimeout(fixPlayer,300)});
-document.addEventListener('visibilitychange',()=>{if(document.hidden)savePos();else if(S){setTimeout(()=>{if(everReady&&!alive())fixPlayer();else try{if(P.isMuted())P.unMute()}catch(e){}},700);syncPl(S,false)}});
+document.addEventListener('visibilitychange',()=>{if(document.hidden)savePos();else if(S){setTimeout(()=>{if(everReady&&!alive())fixPlayer();else try{if(P.isMuted())P.unMute()}catch(e){}},700);cloudPull(A.name);syncPl(S,false)}});
 if(window.YT&&YT.Player)onYouTubeIframeAPIReady();else{const y=document.createElement('script');y.src='https://www.youtube.com/iframe_api';document.head.appendChild(y)}
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 const last=LS.getItem('ytp.last');if(last)login(last,false).then(m=>{if(m)$('lm').textContent=m});
