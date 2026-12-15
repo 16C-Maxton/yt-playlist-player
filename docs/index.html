@@ -133,7 +133,7 @@ async function noKey(l){let pl=[];try{pl=(await jf('https://piped-instances.kavi
   let il=[];try{il=(await jf('https://api.invidious.io/instances.json?sort_type=health')).filter(x=>x[1]&&x[1].api&&x[1].type==='https').map(x=>x[1].uri).slice(0,5)}catch(e){}
   for(const b of il){try{return await viaInv(b,l)}catch(e){}}throw new Error('free import servers did not respond')}
 async function getList(l){if(KEY){try{return await fetchPlaylist(l,KEY)}catch(e){}}return noKey(l)}
-async function syncPl(p,manual){if(!p.src)return;if(!manual&&Date.now()-p.sync<120000&&p.items.every(x=>x.t&&x.t!==x.id))return;
+async function syncPl(p,manual){if(!p.src){if(manual){toast('No YouTube link saved for this playlist. Paste it here.');openDg(p)}return}if(!manual&&Date.now()-p.sync<120000&&p.items.every(x=>x.t&&x.t!==x.id))return;
   try{if(manual)toast('Checking YouTube…');const g=[...new Set(await getList(p.src))].slice(0,MAX);if(!g.length)throw new Error('got an empty list');
     const old=p.items,tm=new Map(old.map(x=>[x.id,x.t])),cur=old[p.idx]&&old[p.idx].id,os=new Set(old.map(x=>x.id)),gs=new Set(g);
     const add=g.filter(i=>!os.has(i)).length,del=old.filter(x=>!gs.has(x.id)).length,was=!old.length;
