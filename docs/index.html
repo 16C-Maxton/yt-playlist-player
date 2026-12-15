@@ -28,7 +28,7 @@ select option{background:#15152a;color:#eef0ff}dialog{background:#15152a;color:v
 <header><h1>🎧 16C Player</h1><span class="m" id="who"></span><button id="out" style="flex:0">Log out</button></header>
 <div class="card"><div class="row" style="margin:0"><select id="pls" style="flex:3"></select><button id="np">＋</button><button id="ed">✎</button><button id="sy" title="Check YouTube for new videos">⟳</button></div></div>
 <div class="card"><div id="pw"><div id="player"></div></div><div id="now">Nothing loaded</div><div class="m" id="pos"></div>
-<div class="row"><button id="prev">⏮</button><button id="pp" class="p">▶ Play</button><button id="next">⏭</button><button id="rev">⬆ Bottom→Top</button></div>
+<div class="row"><button id="prev">⏮</button><button id="pp" class="p">▶ Play</button><button id="next">⏭</button><button id="rev">⬆ Bottom→Top</button><button id="fx" title="Reload player if sound or buttons stop working" style="flex:0 0 auto">🔄</button></div>
 <div class="row"><button id="yt" class="p">📱 Play in YouTube (screen off)</button><button id="nx50" style="flex:0 0 auto">Next 50 ⏭</button></div><div class="m" id="ytinfo" style="margin-top:6px"></div></div>
 <div class="card"><h2>Add videos <span class="m" id="cnt"></span></h2><textarea id="paste" placeholder="Paste video links, IDs, or playlist links"></textarea>
 <div class="row"><button id="add" class="p">Add</button><button id="clear">Clear all</button></div>
@@ -79,7 +79,7 @@ function setCur(id){S=A.pls.find(p=>p.id===id)||A.pls[0];A.cur=S.id;lp=Math.floo
 function renderAll(){$('pls').innerHTML=A.pls.map(p=>`<option value="${p.id}" ${p.id===S.id?'selected':''}>${p.name.replace(/</g,'&lt;')} (${p.items.length})</option>`).join('');render()}
 $('pls').onchange=e=>setCur(e.target.value);
 function openDg(p){editing=p;$('dt').textContent=p?'Edit playlist':'New playlist';$('dn').value=p?p.name:'Playlist '+(A.pls.length+1);$('dl').value=p&&p.src?'https://www.youtube.com/playlist?list='+p.src:'';$('dd').style.display=p?'':'none';$('dg').showModal()}
-$('np').onclick=()=>{if(A.pls.length>=MAXPL)return toast('Maximum '+MAXPL+' playlists');openDg(null)};$('pgp').onclick=()=>{lp--;renderList()};$('pgn').onclick=()=>{lp++;renderList()};$('ed').onclick=()=>openDg(S);$('dc').onclick=()=>$('dg').close();
+$('np').onclick=()=>{if(A.pls.length>=MAXPL)return toast('Maximum '+MAXPL+' playlists');openDg(null)};$('fx').onclick=fixPlayer;$('pgp').onclick=()=>{lp--;renderList()};$('pgn').onclick=()=>{lp++;renderList()};$('ed').onclick=()=>openDg(S);$('dc').onclick=()=>$('dg').close();
 const parseList=u=>{const m=u.match(/list=([\w-]+)/);return m?m[1]:''};
 $('ds').onclick=()=>{const n=$('dn').value.trim()||'Playlist',src=parseList($('dl').value);
   if(editing){editing.name=n;editing.src=src;save();renderAll();syncPl(editing,true)}else{const p=mk(n,src);A.pls.push(p);$('dg').close();setCur(p.id);return syncPl(p,true)}$('dg').close()};
@@ -101,11 +101,17 @@ async function fetchTitles(){if(ft)return;ft=true;const p=S,from=Math.floor(p.id
   const q=[...p.items.slice(from),...p.items.slice(0,from)].filter(x=>{if(TT[x.id])x.t=TT[x.id];return need(x)&&!bad.has(x.id)});
   let k=0,done=0;const w=async()=>{while(k<q.length&&p===S){const x=q[k++],t=await ytTitle(x.id);if(t){x.t=t;TT[x.id]=t}else bad.add(x.id);if(++done%15===0&&p===S)renderList()}};
   await Promise.all(Array.from({length:8},w));saveTT();save();if(p===S)render();ft=false;if(p!==S)fetchTitles()}
-function onYouTubeIframeAPIReady(){P=new YT.Player('player',{playerVars:{playsinline:1,rel:0,origin:location.origin},events:{onReady:()=>{ready=true;if(S)load(false)},onStateChange:st,onError:()=>setTimeout(()=>step(1),800)}})}
+let everReady=false;
+function mkPlayer(){ready=false;try{P&&P.destroy&&P.destroy()}catch(e){}$('pw').innerHTML='<div id="player"></div>';
+  P=new YT.Player('player',{playerVars:{playsinline:1,rel:0,origin:location.origin},events:{onReady:()=>{ready=everReady=true;if(S)load(false)},onStateChange:st,onError:()=>setTimeout(()=>step(1),800)}})}
+function onYouTubeIframeAPIReady(){mkPlayer()}
+const alive=()=>{try{return ready&&P&&typeof P.getPlayerState==='function'&&document.body.contains(P.getIframe())&&P.getPlayerState()!==undefined}catch(e){return false}};
+function savePos(){try{if(alive()&&S){const c=S.items[S.idx],vd=P.getVideoData();if(c&&vd&&vd.video_id===c.id&&[1,2,3].includes(P.getPlayerState()))S.t=P.getCurrentTime()}}catch(e){}if(A){save();cloudNow()}}
+function fixPlayer(){savePos();if(window.YT&&YT.Player){mkPlayer();toast('Player reloaded')}else location.reload()}
 function load(play){const c=S.items[S.idx];lp=Math.floor(S.idx/PG);render();if(!ready||!c)return;const o={videoId:c.id,startSeconds:Math.floor(S.t||0)};play?P.loadVideoById(o):P.cueVideoById(o);meta()}
 function step(d){if(!S.items.length)return;let n=S.idx+(S.rev?-d:d);if(n<0||n>=S.items.length){if(d>0)n=S.rev?S.items.length-1:0;else n=S.idx}S.idx=n;S.t=0;save();load(true)}
 function st(e){const s=e.data;$('pp').textContent=s===1?'⏸ Pause':'▶ Play';if('mediaSession' in navigator)navigator.mediaSession.playbackState=s===1?'playing':'paused';
-  clearInterval(tick);if(s===1)tick=setInterval(()=>{S.t=P.getCurrentTime();save()},4000);if(s===0){S.t=0;step(1)}if(s===1)meta()}
+  clearInterval(tick);if(s===1){try{if(P.isMuted())P.unMute()}catch(e){}tick=setInterval(()=>{try{const vd=P.getVideoData();if(vd&&S.items[S.idx]&&vd.video_id===S.items[S.idx].id)S.t=P.getCurrentTime()}catch(e){}save()},4000)}if(s===0){S.t=0;step(1)}if(s===1)meta()}
 function meta(){if(!('mediaSession' in navigator))return;const c=S.items[S.idx];if(!c)return;
   navigator.mediaSession.metadata=new MediaMetadata({title:c.t||c.id,artist:S.name,artwork:[{src:`https://i.ytimg.com/vi/${c.id}/hqdefault.jpg`,sizes:'480x360',type:'image/jpeg'}]});
   const a=(n,f)=>{try{navigator.mediaSession.setActionHandler(n,f)}catch(e){}};a('play',()=>P.playVideo());a('pause',()=>P.pauseVideo());a('nexttrack',()=>step(1));a('previoustrack',()=>step(-1))}
@@ -141,8 +147,8 @@ async function addFrom(text){const lists=[...new Set([...text.matchAll(/[?&]list
 $('add').onclick=async()=>{const t=$('paste').value;if(!t.trim())return;const b=$('add');b.disabled=true;b.textContent='Adding…';try{await addFrom(t);$('paste').value=''}finally{b.disabled=false;b.textContent='Add'}};
 $('clear').onclick=()=>{if(confirm('Remove all videos from this playlist?')){S.items=[];S.idx=0;S.t=0;save();renderAll();ready&&P.stopVideo()}};
 $('key').value=KEY;$('key').onchange=e=>{KEY=e.target.value.trim();LS.setItem('ytp.key',KEY)};
-addEventListener('pagehide',()=>{try{if(ready&&S)S.t=P.getCurrentTime();if(A){save();cloudNow()}}catch(e){}});
-document.addEventListener('visibilitychange',()=>{if(!document.hidden&&S)syncPl(S,false)});
+addEventListener('pagehide',savePos);addEventListener('pageshow',e=>{if(e.persisted)setTimeout(fixPlayer,300)});
+document.addEventListener('visibilitychange',()=>{if(document.hidden)savePos();else if(S){setTimeout(()=>{if(everReady&&!alive())fixPlayer();else try{if(P.isMuted())P.unMute()}catch(e){}},700);syncPl(S,false)}});
 if(window.YT&&YT.Player)onYouTubeIframeAPIReady();else{const y=document.createElement('script');y.src='https://www.youtube.com/iframe_api';document.head.appendChild(y)}
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 const last=LS.getItem('ytp.last');if(last)login(last,false).then(m=>{if(m)$('lm').textContent=m});
