@@ -26,37 +26,46 @@ dialog{background:#282828;color:var(--tx);border:0;border-radius:12px;width:min(
 #tiles{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-bottom:14px}
 .tile{background:#242424;border-radius:8px;padding:10px;cursor:pointer;overflow:hidden}.tile.cur{box-shadow:inset 0 0 0 2px var(--g)}
 .art{aspect-ratio:1;border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:44px;font-weight:800;margin-bottom:8px}.tn{font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-#nav{position:fixed;left:0;right:0;bottom:0;display:flex;background:#000e;backdrop-filter:blur(10px);padding:6px 0 calc(6px + env(safe-area-inset-bottom));z-index:10}
+#nav{position:fixed;left:0;right:0;bottom:0;display:flex;background:#000e;backdrop-filter:blur(10px);padding:6px 0 calc(6px + env(safe-area-inset-bottom));z-index:40}
 #nav button{flex:1;background:none;border-radius:0;display:flex;flex-direction:column;align-items:center;font-size:20px;color:var(--mut);padding:4px}#nav small{font-size:11px;font-weight:600}#nav button.on{color:#fff}
 #mini{position:fixed;left:8px;right:8px;bottom:calc(62px + env(safe-area-inset-bottom));background:#1f3d2f;border-radius:8px;display:flex;align-items:center;gap:10px;padding:6px 8px;z-index:11;cursor:pointer}
 #mini img{width:40px;height:40px;border-radius:4px;object-fit:cover}#mt{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:700}#mini button{background:none;font-size:22px;padding:4px 10px;flex:0 0 auto}
 main{padding-bottom:150px}
-#v-play{position:fixed;inset:0;z-index:30;background:linear-gradient(#3b2f12,#121212 60%);transform:translateY(100%);transition:transform .3s;overflow:auto;padding:calc(12px + env(safe-area-inset-top)) 16px 24px}#v-play.open{transform:none}
+#v-play{position:fixed;inset:0;z-index:30;background:linear-gradient(#3b2f12,#121212 45%);transform:translateY(100%);transition:transform .3s;display:flex;flex-direction:column;padding:env(safe-area-inset-top) 0 calc(64px + env(safe-area-inset-bottom))}#v-play.open{transform:none}
 #pback{background:none;font-size:26px;padding:0 8px;flex:none}
 #pp{width:64px;height:64px;border-radius:50%;flex:0 0 64px;background:#fff;color:#000;font-size:24px;padding:0}
 #splash{position:fixed;inset:0;z-index:50;background:#000;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;transition:opacity .5s}#splash svg{width:130px;height:130px;animation:pop .9s ease-out both}.sn{font-weight:800;letter-spacing:4px;font-size:18px;animation:pop 1.1s ease-out both}@keyframes pop{from{opacity:0;transform:scale(.6)}to{opacity:1;transform:none}}
+#v-play #pw{border-radius:0;box-shadow:none;flex:none}#pin{padding:8px 16px;flex:none}#plist{flex:1;overflow:auto;padding:0 12px;min-height:0}#plist li img{width:64px;height:36px;border-radius:4px;object-fit:cover;flex:none}
+.lrow{display:flex;gap:12px;align-items:center;padding:8px;border-radius:8px;cursor:pointer}.lrow:hover{background:#ffffff14}.lrow.cur .tn{color:var(--g)}.lart{width:56px;height:56px;border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:24px;font-weight:800;flex:none}
+#out{flex:0 0 38px;width:38px;height:38px;padding:0;border-radius:50%;background:#ffffff14;display:flex;align-items:center;justify-content:center}#out:hover{background:#ffffff26}#out svg{width:18px;height:18px;stroke:#fff;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#bb{position:fixed;top:0;left:0;right:0;z-index:45;background:#1f3d2f;display:flex;align-items:center;gap:8px;padding:8px 12px;font-size:13px}#bb span{flex:1}#bb button{padding:6px 12px;flex:none}
 </style></head><body>
 <svg width="0" height="0" style="position:absolute"><symbol id="logo" viewBox="0 0 100 100"><defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#1ed760"/><stop offset="1" stop-color="#0b7a35"/></linearGradient></defs><path d="M50 20 L86 30 V54 C86 76 68 88 50 96 C32 88 14 76 14 54 V30 Z" fill="url(#lg)" stroke="#f5c542" stroke-width="4" stroke-linejoin="round"/><path d="M32 24 V9 L40 17 L50 4 L60 17 L68 9 V24 Z" fill="#f5c542"/><text x="50" y="68" text-anchor="middle" font-family="Georgia,serif" font-weight="900" font-size="28" fill="#08130c">16C</text></symbol></svg>
 <div id="splash"><svg viewBox="0 0 100 100"><use href="#logo"/></svg><div class="sn">16C PLAYER</div><div class="m">The 16th century squad</div></div>
 <div id="login"><div class="card"><svg viewBox="0 0 100 100" style="width:90px;height:90px"><use href="#logo"/></svg><h1 style="font-size:26px;margin-top:6px">16C Player</h1><p class="m">Enter your name</p>
 <input id="nm" placeholder="Your name" autocomplete="off"><div class="row"><button id="li" class="p">Log in</button><button id="ca">Create account</button></div><p id="lm" class="m"></p></div></div>
+<div id="bb" hidden><span>🛡️ Ads are blocked in Brave</span><button id="bbo" class="p">Open in Brave</button><button id="bbx">✕</button></div>
 <main id="app" hidden>
-<header><svg viewBox="0 0 100 100" style="width:36px;height:36px"><use href="#logo"/></svg><h1>16C Player</h1><span class="m" id="who"></span><button id="out" style="flex:0">Log out</button></header>
+<header><svg viewBox="0 0 100 100" style="width:36px;height:36px"><use href="#logo"/></svg><h1>16C Player</h1><span class="m" id="who"></span><button id="out" title="Log out" aria-label="Log out"><svg viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="M16 17l5-5-5-5"/><path d="M21 12H9"/></svg></button></header>
 <section id="v-home"><h2 id="hi" style="font-size:24px"></h2>
 <div class="row" style="margin:6px 0 12px"><button id="np">＋ New</button><button id="ed">✎ Edit</button><button id="sy" title="Check YouTube for new videos">⟳ Sync</button></div>
 <div id="tiles"></div>
 <div class="card"><h2>Add videos <span class="m" id="cnt"></span></h2><textarea id="paste" placeholder="Paste video links, IDs, or playlist links"></textarea>
 <div class="row"><button id="add" class="p">Add</button><button id="clear">Clear all</button></div>
 <details style="margin-top:10px"><summary>YouTube API key (optional backup)</summary><input id="key" placeholder="API key" style="margin-top:8px"></details></div></section>
-<section id="v-search" hidden><h2 style="font-size:24px">Search</h2><input id="q" placeholder="What do you want to listen to?" style="background:#fff;color:#000;border-radius:8px;font-weight:600">
+<section id="v-search" hidden><h2 style="font-size:24px">Search</h2><select id="pls" style="width:100%;margin-bottom:10px"></select>
+<input id="q" placeholder="What do you want to listen to?" style="background:#fff;color:#000;border-radius:8px;font-weight:600">
 <div class="card" style="margin-top:12px"><ul id="list"></ul><div class="row" id="pgr"><button id="pgp">◀</button><span class="m" id="pgl" style="flex:2;text-align:center;align-self:center"></span><button id="pgn">▶</button></div></div></section>
+<section id="v-lib" hidden><div class="row" style="align-items:center;margin:0 0 10px"><h2 style="font-size:24px;flex:8;margin:0">Your Library</h2><button id="np2" style="flex:0 0 auto">＋</button></div><div id="lib"></div></section>
 <div id="mini" hidden><img id="mth" alt=""><div id="mt"></div><button id="mpp">▶</button></div>
-<nav id="nav"><button data-v="home" class="on">🏠<small>Home</small></button><button data-v="search">🔍<small>Search</small></button><button id="npb">🎵<small>Playing</small></button></nav>
-<div id="v-play"><div class="row" style="margin:0 0 10px;align-items:center"><button id="pback">⌄</button><span class="m" style="flex:8;text-align:center">PLAYING FROM YOUR PLAYLIST</span></div>
-<div id="pw"><div id="player"></div></div><div id="now">Nothing loaded</div><div class="m" id="pos"></div>
-<div class="row" style="align-items:center;margin-top:8px"><span class="m" id="t1" style="flex:0 0 40px">0:00</span><input type="range" id="sk" min="0" max="1000" value="0" style="flex:8"><span class="m" id="t2" style="flex:0 0 40px;text-align:right">0:00</span></div>
-<div class="row" style="align-items:center;justify-content:center"><button id="rev">⬆ Bottom→Top</button><button id="prev">⏮</button><button id="pp">▶</button><button id="next">⏭</button><button id="fx" title="Reload player">🔄</button></div>
-<div class="row"><button id="yt" class="p">📱 Play in YouTube (screen off)</button><button id="nx50" style="flex:0 0 auto">Next 50 ⏭</button></div><div class="m" id="ytinfo" style="margin-top:6px"></div></div>
+<nav id="nav"><button data-v="home" class="on">🏠<small>Home</small></button><button data-v="search">🔍<small>Search</small></button><button data-v="lib">📚<small>Library</small></button><button id="npb">🎵<small>Playing</small></button></nav>
+<div id="v-play"><div class="row" style="margin:0;padding:4px 8px;align-items:center"><button id="pback">⌄</button><span class="m" id="ph" style="flex:8;text-align:center;overflow:hidden;white-space:nowrap;text-overflow:ellipsis"></span></div>
+<div id="pw"><div id="player"></div></div>
+<div id="pin"><div id="now">Nothing loaded</div><div class="m" id="pos"></div>
+<div class="row" style="align-items:center;margin-top:6px"><span class="m" id="t1" style="flex:0 0 40px">0:00</span><input type="range" id="sk" min="0" max="1000" value="0" style="flex:8"><span class="m" id="t2" style="flex:0 0 40px;text-align:right">0:00</span></div>
+<div class="row" style="align-items:center;justify-content:center;margin-top:4px"><button id="rev" title="Play from last to first">⇅</button><button id="prev">⏮</button><button id="pp">▶</button><button id="next">⏭</button><button id="lk" title="Like">♡</button><button id="fx" title="Reload player">🔄</button></div>
+<details style="margin-top:6px"><summary class="m">More options</summary><div class="row"><button id="yt" class="p">📱 Play in YouTube (screen off)</button><button id="nx50" style="flex:0 0 auto">Next 50 ⏭</button></div><div class="m" id="ytinfo" style="margin-top:6px"></div></details></div>
+<ul id="plist"></ul></div>
 </main>
 <dialog id="dg"><h2 id="dt">Playlist</h2><input id="dn" placeholder="Name"><div style="height:8px"></div><input id="dl" placeholder="YouTube playlist link (for auto-sync, optional)">
 <div class="row"><button id="ds" class="p">Save</button><button id="dd">Delete</button><button id="dc">Cancel</button></div></dialog>
@@ -102,40 +111,57 @@ $('li').onclick=async()=>{$('lm').textContent='…';$('lm').textContent=await lo
 $('ca').onclick=async()=>{$('lm').textContent='…';$('lm').textContent=await login($('nm').value,true)};
 $('nm').onkeydown=e=>{if(e.key==='Enter')$('li').click()};
 $('out').onclick=()=>{LS.removeItem('ytp.last');location.reload()};
-function setCur(id){S=A.pls.find(p=>p.id===id)||A.pls[0];A.cur=S.id;lp=Math.floor(S.idx/PG);save();renderAll();if(ready)load(false);syncPl(S,false);fetchTitles()}
-function renderAll(){$('tiles').innerHTML=A.pls.map(p=>`<div class="tile${p.id===S.id?' cur':''}" data-id="${p.id}"><div class="art" style="background:hsl(${[...p.id].reduce((a,c)=>a+c.charCodeAt(0),0)*37%360} 55% 38%)">${(p.name[0]||'♪').replace(/[<&]/g,'')}</div><div class="tn">${p.name.replace(/</g,'&lt;')}</div><div class="m">${p.items.length} songs</div></div>`).join('');
-  [...$('tiles').children].forEach(t=>t.onclick=()=>{setCur(t.dataset.id);toast('Selected "'+S.name+'"')});render()}
+function setCur(id){if(S)savePos();ensureLiked();S=A.pls.find(p=>p.id===id)||A.pls[0];A.cur=S.id;lp=Math.floor(S.idx/PG);save();renderAll();if(ready)load(false);syncPl(S,false);fetchTitles()}
+const hue=p=>[...p.id].reduce((a,c)=>a+c.charCodeAt(0),0)*37%360,abg=p=>p.liked?'linear-gradient(135deg,#4b2bd6,#8fe0b5)':`hsl(${hue(p)} 55% 38%)`,ai=p=>p.liked?'♥':(p.name[0]||'♪').replace(/[<&]/g,''),en=t=>t.replace(/</g,'&lt;');
+function ensureLiked(){if(!A.pls.find(p=>p.id==='liked')){const l=mk('Liked Songs');l.id='liked';l.liked=true;A.pls.unshift(l)}}
+function renderAll(){$('tiles').innerHTML=A.pls.map(p=>`<div class="tile${p.id===S.id?' cur':''}" data-id="${p.id}"><div class="art" style="background:${abg(p)}">${ai(p)}</div><div class="tn">${en(p.name)}</div><div class="m">${p.items.length} songs</div></div>`).join('');
+  [...$('tiles').children].forEach(t=>t.onclick=()=>{setCur(t.dataset.id);toast('Selected "'+S.name+'"')});
+  $('lib').innerHTML=A.pls.map(p=>`<div class="lrow${p.id===S.id?' cur':''}" data-id="${p.id}"><div class="lart" style="background:${abg(p)}">${ai(p)}</div><div><div class="tn">${en(p.name)}</div><div class="m">Playlist • ${p.items.length} songs</div></div></div>`).join('');
+  [...$('lib').children].forEach(t=>t.onclick=()=>{setCur(t.dataset.id);$('v-play').classList.add('open')});
+  $('pls').innerHTML=A.pls.map(p=>`<option value="${p.id}" ${p.id===S.id?'selected':''}>${en(p.name)} (${p.items.length})</option>`).join('');render()}
+$('pls').onchange=e=>setCur(e.target.value);
 function openDg(p){editing=p;$('dt').textContent=p?'Edit playlist':'New playlist';$('dn').value=p?p.name:'Playlist '+(A.pls.length+1);$('dl').value=p&&p.src?'https://www.youtube.com/playlist?list='+p.src:'';$('dd').style.display=p?'':'none';$('dg').showModal()}
 $('np').onclick=()=>{if(A.pls.length>=MAXPL)return toast('Maximum '+MAXPL+' playlists');openDg(null)};const fmt=t=>{t=Math.max(0,t|0);return(t/60|0)+':'+String(t%60).padStart(2,'0')};let sd=false;
 $('sk').oninput=()=>{sd=true};$('sk').onchange=()=>{try{if(alive()){const d=P.getDuration();if(d)P.seekTo(d*$('sk').value/1000,true)}}catch(e){}sd=false};
 setInterval(()=>{if(sd||!alive())return;try{const d=P.getDuration(),c=P.getCurrentTime();if(d>0){$('sk').value=c/d*1000;$('t1').textContent=fmt(c);$('t2').textContent=fmt(d)}}catch(e){}},500);
 $('fx').onclick=fixPlayer;
-function show(v){['home','search'].forEach(k=>$('v-'+k).hidden=k!==v);document.querySelectorAll('#nav [data-v]').forEach(b=>b.classList.toggle('on',b.dataset.v===v))}
-document.querySelectorAll('#nav [data-v]').forEach(b=>b.onclick=()=>show(b.dataset.v));
+function show(v){['home','search','lib'].forEach(k=>$('v-'+k).hidden=k!==v);document.querySelectorAll('#nav [data-v]').forEach(b=>b.classList.toggle('on',b.dataset.v===v))}
+document.querySelectorAll('#nav [data-v]').forEach(b=>b.onclick=()=>{closeP();show(b.dataset.v)});
 const openP=()=>$('v-play').classList.add('open'),closeP=()=>$('v-play').classList.remove('open');
-$('npb').onclick=openP;$('pback').onclick=closeP;$('mini').onclick=e=>{if(e.target.id!=='mpp')openP()};$('mpp').onclick=()=>$('pp').click();
+$('npb').onclick=()=>$('v-play').classList.toggle('open');$('np2').onclick=()=>$('np').click();$('pback').onclick=closeP;$('mini').onclick=e=>{if(e.target.id!=='mpp')openP()};$('mpp').onclick=()=>$('pp').click();
 $('q').oninput=e=>{qry=e.target.value.trim();lp=0;renderList()};$('pgp').onclick=()=>{lp--;renderList()};$('pgn').onclick=()=>{lp++;renderList()};$('ed').onclick=()=>openDg(S);$('dc').onclick=()=>$('dg').close();
 const parseList=u=>{const m=u.match(/list=([\w-]+)/);return m?m[1]:''};
 $('ds').onclick=()=>{const n=$('dn').value.trim()||'Playlist',src=parseList($('dl').value);
   if(editing){editing.name=n;editing.src=src;save();renderAll();syncPl(editing,true)}else{const p=mk(n,src);A.pls.push(p);$('dg').close();setCur(p.id);return syncPl(p,true)}$('dg').close()};
-$('dd').onclick=()=>{if(A.pls.length<2)return toast('Keep at least one playlist');if(!confirm('Delete this playlist?'))return;A.pls=A.pls.filter(p=>p!==editing);$('dg').close();setCur(A.pls[0].id)};
+$('dd').onclick=()=>{if(editing.liked)return toast("Liked Songs can't be deleted");if(A.pls.length<2)return toast('Keep at least one playlist');if(!confirm('Delete this playlist?'))return;A.pls=A.pls.filter(p=>p!==editing);$('dg').close();setCur(A.pls[0].id)};
 $('sy').onclick=async()=>{await cloudPull(A.name);syncPl(S,true)};
 const ids=t=>{const o=[],re=/(?:v=|youtu\.be\/|shorts\/|embed\/|live\/)([\w-]{11})|(?:^|[\s,;])([\w-]{11})(?=$|[\s,;])/gm;let m;while((m=re.exec(t)))o.push(m[1]||m[2]);return o};
 function addIds(a,p=S){const have=new Set(p.items.map(x=>x.id));let n=0,skip=0;for(const id of a){if(have.has(id)||p.rm.includes(id))continue;if(p.items.length>=MAX){skip++;continue}p.items.push({id,t:TT[id]||''});have.add(id);n++}saveTT();save();if(p===S){renderAll();fetchTitles()}return{n,skip}}
+function renderPlay(){const n=S.items.length,ul=$('plist');$('ph').textContent=n?`${S.name} · ${S.idx+1}/${n}`:S.name;ul.innerHTML='';const f=Math.max(0,S.idx-30),e=Math.min(n,f+300);ul._f=f;
+  for(let i=f;i<e;i++){const x=S.items[i],li=document.createElement('li');if(i===S.idx)li.className='cur';li.innerHTML='<img loading="lazy" alt=""><span></span>';li.children[0].src='https://i.ytimg.com/vi/'+x.id+'/default.jpg';li.children[1].textContent=x.t||x.id;li.onclick=()=>{S.idx=i;S.t=0;save();load(true)};ul.appendChild(li)}
+  const c=ul.querySelector('.cur');if(c)c.scrollIntoView({block:'nearest'})}
+function refreshPT(){const ul=$('plist'),f=ul._f||0;[...ul.children].forEach((li,k)=>{const x=S.items[f+k];if(x)li.children[1].textContent=x.t||x.id})}
+const Lk=()=>A.pls.find(p=>p.id==='liked');
+function likeSt(){const c=S&&S.items[S.idx],l=Lk(),on=!!(c&&l&&l.items.some(x=>x.id===c.id));$('lk').textContent=on?'♥':'♡';$('lk').style.color=on?'var(--g)':''}
+$('lk').onclick=()=>{const c=S.items[S.idx],l=Lk();if(!c||!l)return;const i=l.items.findIndex(x=>x.id===c.id);
+  if(i>=0){l.items.splice(i,1);if(l===S){if(i<S.idx)S.idx--;if(S.idx>=l.items.length)S.idx=Math.max(0,l.items.length-1)}toast('Removed from Liked Songs')}
+  else{l.items.unshift({id:c.id,t:c.t});if(l===S)S.idx++;toast('Saved to Liked Songs')}save();renderAll()};
+(async()=>{try{const b=navigator.brave&&await navigator.brave.isBrave();if(!b&&/Android/i.test(navigator.userAgent)&&!sessionStorage.getItem('nobb'))$('bb').hidden=false}catch(e){}})();
+$('bbo').onclick=()=>{location.href='intent://'+location.host+location.pathname+'#Intent;scheme=https;package=com.brave.browser;end'};$('bbx').onclick=()=>{$('bb').hidden=true;sessionStorage.setItem('nobb','1')};
 let qry='';
 function renderList(){const n=S.items.length,ul=$('list');ul.innerHTML='';let ix=[];
   if(qry){const q=qry.toLowerCase();for(let i=0;i<n&&ix.length<PG;i++){const x=S.items[i];if((x.t||x.id).toLowerCase().includes(q))ix.push(i)}$('pgr').hidden=true;$('pgl').textContent=''}
   else{const mx=Math.max(0,Math.ceil(n/PG)-1);lp=Math.min(Math.max(lp,0),mx);const f=lp*PG;for(let i=f;i<Math.min(n,f+PG);i++)ix.push(i);$('pgl').textContent=n?`${f+1}–${Math.min(f+PG,n)} of ${n}`:'';$('pgr').hidden=n<=PG}
   ix.forEach(i=>{const x=S.items[i],li=document.createElement('li');if(i===S.idx)li.className='cur';li.innerHTML='<b>'+(i+1)+'</b><span></span>';li.children[1].textContent=x.t||x.id;li.onclick=()=>{S.idx=i;S.t=0;save();load(true)};ul.appendChild(li)})}
 function render(){$('cnt').textContent=`(${S.items.length}/${MAX})`;renderList();
-  $('rev').classList.toggle('on',S.rev);const c=S.items[S.idx];$('now').textContent=c?(c.t||c.id):'Nothing loaded';$('mini').hidden=!c;if(c){$('mt').textContent=c.t||c.id;$('mth').src='https://i.ytimg.com/vi/'+c.id+'/default.jpg'}ytLabel();
+  $('rev').classList.toggle('on',S.rev);const c=S.items[S.idx];$('now').textContent=c?(c.t||c.id):'Nothing loaded';$('mini').hidden=!c;if(c){$('mt').textContent=c.t||c.id;$('mth').src='https://i.ytimg.com/vi/'+c.id+'/default.jpg'}ytLabel();likeSt();renderPlay();
   $('pos').textContent=S.items.length?`Track ${S.idx+1} of ${S.items.length} · ${S.rev?'bottom → top':'top → bottom'}`:''}
 let ft=false;const bad=new Set(),need=x=>!x.t||x.t===x.id;
 async function ytTitle(id){const u=encodeURIComponent('https://www.youtube.com/watch?v='+id);
   for(const e of['https://www.youtube.com/oembed?format=json&url=','https://noembed.com/embed?url=']){try{const r=await tf(e+u,8000);if(r.ok){const j=await r.json();if(j.title)return j.title}}catch(x){}}return ''}
 async function fetchTitles(){if(ft)return;ft=true;const p=S,from=Math.floor(p.idx/PG)*PG;
   const q=[...p.items.slice(from),...p.items.slice(0,from)].filter(x=>{if(TT[x.id])x.t=TT[x.id];return need(x)&&!bad.has(x.id)});
-  let k=0,done=0;const w=async()=>{while(k<q.length&&p===S){const x=q[k++],t=await ytTitle(x.id);if(t){x.t=t;TT[x.id]=t}else bad.add(x.id);if(++done%15===0&&p===S)renderList()}};
+  let k=0,done=0;const w=async()=>{while(k<q.length&&p===S){const x=q[k++],t=await ytTitle(x.id);if(t){x.t=t;TT[x.id]=t}else bad.add(x.id);if(++done%15===0&&p===S){renderList();refreshPT()}}};
   await Promise.all(Array.from({length:8},w));saveTT();save();if(p===S)render();ft=false;if(p!==S)fetchTitles()}
 let everReady=false;
 function mkPlayer(){ready=false;try{P&&P.destroy&&P.destroy()}catch(e){}$('pw').innerHTML='<div id="player"></div>';
@@ -144,7 +170,7 @@ function onYouTubeIframeAPIReady(){mkPlayer()}
 const alive=()=>{try{return ready&&P&&typeof P.getPlayerState==='function'&&document.body.contains(P.getIframe())&&P.getPlayerState()!==undefined}catch(e){return false}};
 function savePos(){try{if(alive()&&S){const c=S.items[S.idx],vd=P.getVideoData();if(c&&vd&&vd.video_id===c.id&&[1,2,3].includes(P.getPlayerState()))S.t=P.getCurrentTime()}}catch(e){}if(A){save();cloudNow()}}
 function fixPlayer(){savePos();if(window.YT&&YT.Player){mkPlayer();toast('Player reloaded')}else location.reload()}
-function load(play){const c=S.items[S.idx];lp=Math.floor(S.idx/PG);render();if(!ready||!c)return;const o={videoId:c.id,startSeconds:Math.floor(S.t||0)};play?P.loadVideoById(o):P.cueVideoById(o);meta()}
+function load(play){const c=S.items[S.idx];lp=Math.floor(S.idx/PG);if(ready&&c){const o={videoId:c.id,startSeconds:Math.floor(S.t||0)};play?P.loadVideoById(o):P.cueVideoById(o)}setTimeout(()=>{render();meta()},0)}
 function step(d){if(!S.items.length)return;let n=S.idx+(S.rev?-d:d);if(n<0||n>=S.items.length){if(d>0)n=S.rev?S.items.length-1:0;else n=S.idx}S.idx=n;S.t=0;save();load(true)}
 function st(e){const s=e.data;{const t=s===1?'⏸':'▶';$('pp').textContent=t;$('mpp').textContent=t}if('mediaSession' in navigator)navigator.mediaSession.playbackState=s===1?'playing':'paused';
   clearInterval(tick);if(s===1){try{if(P.isMuted())P.unMute()}catch(e){}tick=setInterval(()=>{try{const vd=P.getVideoData();if(vd&&S.items[S.idx]&&vd.video_id===S.items[S.idx].id)S.t=P.getCurrentTime()}catch(e){}save()},4000)}if(s===0){S.t=0;step(1)}if(s===1)meta()}
@@ -170,7 +196,7 @@ async function noKey(l){let pl=[];try{pl=(await jf('https://piped-instances.kavi
   for(const b of il){try{return await viaInv(b,l)}catch(e){}}throw new Error('free import servers did not respond')}
 let lastMode='';
 async function getList(l){let ae='';if(KEY){try{const g=await fetchPlaylist(l,KEY);lastMode='api';return g}catch(e){ae=e.message}}lastMode='free';try{return await noKey(l)}catch(e){throw new Error(ae?'API key error: '+ae:e.message+(KEY?'':' (no API key saved: paste it in the API key box first)'))}}
-async function syncPl(p,manual){if(!p.src){if(manual){toast('No YouTube link saved for this playlist. Paste it here.');openDg(p)}return}if(!manual&&Date.now()-p.sync<120000&&p.items.every(x=>x.t&&x.t!==x.id))return;
+async function syncPl(p,manual){if(p.liked)return;if(!p.src){if(manual){toast('No YouTube link saved for this playlist. Paste it here.');openDg(p)}return}if(!manual&&Date.now()-p.sync<120000&&p.items.every(x=>x.t&&x.t!==x.id))return;
   try{if(manual)toast('Checking YouTube…');const g0=[...new Set(await getList(p.src))].slice(0,MAX);if(!g0.length)throw new Error('got an empty list');const full=lastMode==='api',oi=p.items.map(x=>x.id),ho=new Set(oi),g=full?g0:[...oi,...g0.filter(i=>!ho.has(i))].slice(0,MAX);
     const old=p.items,tm=new Map(old.map(x=>[x.id,x.t])),cur=old[p.idx]&&old[p.idx].id,os=new Set(old.map(x=>x.id)),gs=new Set(g);
     const add=g.filter(i=>!os.has(i)).length,del=old.filter(x=>!gs.has(x.id)).length,was=!old.length;
