@@ -48,6 +48,20 @@ main{padding-bottom:150px}
 #nav .a{display:none}#nav .on .a{display:block}#nav .on .o{display:none}
 #nav{background:linear-gradient(to bottom,rgba(18,18,18,0),rgba(18,18,18,.5) 45%,rgba(18,18,18,.82));-webkit-backdrop-filter:none;backdrop-filter:none}
 #nav svg,#nav small{filter:drop-shadow(0 1px 3px rgba(0,0,0,.75))}
+#sk{-webkit-appearance:none;appearance:none;width:100%;height:20px;background:transparent;margin:0;padding:0;--p:0%}
+#sk::-webkit-slider-runnable-track{height:4px;border-radius:2px;background:linear-gradient(to right,#fff var(--p),#ffffff40 var(--p))}
+#sk::-webkit-slider-thumb{-webkit-appearance:none;width:12px;height:12px;border-radius:50%;background:#fff;margin-top:-4px;border:0}
+#sk::-moz-range-track{height:4px;border-radius:2px;background:#ffffff40}#sk::-moz-range-progress{height:4px;border-radius:2px;background:#fff}#sk::-moz-range-thumb{width:12px;height:12px;border:0;border-radius:50%;background:#fff}
+#lk{filter:grayscale(1);opacity:.5;transition:.2s}#lk.liked{filter:none;opacity:1}
+button{background:transparent;border:1px solid rgba(255,255,255,.16);color:#fff;border-radius:999px;padding:8px 16px;font-size:13px;font-weight:600;letter-spacing:.2px;transition:background .15s,border-color .15s,transform .1s}
+button:hover{background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.32)}
+button.p{background:var(--g);border-color:var(--g);color:#000}button.p:hover{background:#1ed760;border-color:#1ed760}
+button.on{color:var(--g);box-shadow:none;border-color:var(--g)}
+#nav button,#mini button,#pback,#prev,#next,#pp,#rev,#fx,#lk,#out{border:0}#nav button:hover,#mini button:hover,#pback:hover,#prev:hover,#next:hover{background:none}
+.ib{display:inline-flex;align-items:center;justify-content:center;gap:6px}.ib svg,#rev svg,#fx svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#np,#ed,#sy,#add,#clear{flex:0 0 auto}#clear:hover,#dd:hover{color:#ff7b7b;border-color:#ff7b7b66;background:#ff7b7b14}
+#rev,#fx,#lk{flex:0 0 44px;min-width:0;width:44px;height:44px;padding:0;border-radius:50%;font-size:22px;display:inline-flex;align-items:center;justify-content:center;background:none}
+#rev svg,#fx svg{width:22px;height:22px}#rev,#fx{color:#b3b3b3}#rev.on{color:var(--g);border:0}
 </style></head><body>
 <svg width="0" height="0" style="position:absolute"><symbol id="logo" viewBox="0 0 100 100"><defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#1ed760"/><stop offset="1" stop-color="#0b7a35"/></linearGradient></defs><path d="M50 20 L86 30 V54 C86 76 68 88 50 96 C32 88 14 76 14 54 V30 Z" fill="url(#lg)" stroke="#f5c542" stroke-width="4" stroke-linejoin="round"/><path d="M32 24 V9 L40 17 L50 4 L60 17 L68 9 V24 Z" fill="#f5c542"/><text x="50" y="68" text-anchor="middle" font-family="Georgia,serif" font-weight="900" font-size="28" fill="#08130c">16C</text></symbol></svg>
 <div id="splash"><svg viewBox="0 0 100 100"><use href="#logo"/></svg><div class="sn">16C PLAYER</div><div class="m">The 16th century squad</div></div>
@@ -57,7 +71,7 @@ main{padding-bottom:150px}
 <main id="app" hidden>
 <header><svg viewBox="0 0 100 100" style="width:36px;height:36px"><use href="#logo"/></svg><h1>16C Player</h1><span class="m" id="who"></span><button id="out" title="Log out" aria-label="Log out"><svg viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="M16 17l5-5-5-5"/><path d="M21 12H9"/></svg></button></header>
 <section id="v-home"><h2 id="hi" style="font-size:24px"></h2>
-<div class="row" style="margin:6px 0 12px"><button id="np">＋ New</button><button id="ed">✎ Edit</button><button id="sy" title="Check YouTube for new videos">⟳ Sync</button></div>
+<div class="row" style="margin:6px 0 12px"><button id="np" class="ib"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>New</button><button id="ed" class="ib"><svg viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg>Edit</button><button id="sy" class="ib" title="Check YouTube for new videos"><svg viewBox="0 0 24 24"><path d="M20 11a8 8 0 0 0-14.5-4M4 4v4h4M4 13a8 8 0 0 0 14.5 4M20 20v-4h-4"/></svg>Sync</button></div>
 <div id="tiles"></div>
 <div class="card"><h2>Add videos <span class="m" id="cnt"></span></h2><textarea id="paste" placeholder="Paste video links, IDs, or playlist links"></textarea>
 <div class="row"><button id="add" class="p">Add</button><button id="clear">Clear all</button></div>
@@ -65,14 +79,14 @@ main{padding-bottom:150px}
 <section id="v-search" hidden><h2 style="font-size:24px">Search</h2><select id="pls" style="width:100%;margin-bottom:10px"></select>
 <input id="q" placeholder="What do you want to listen to?" style="background:#fff;color:#000;border-radius:8px;font-weight:600">
 <div class="card" style="margin-top:12px"><ul id="list"></ul><div class="row" id="pgr"><button id="pgp">◀</button><span class="m" id="pgl" style="flex:2;text-align:center;align-self:center"></span><button id="pgn">▶</button></div></div></section>
-<section id="v-lib" hidden><div class="row" style="align-items:center;margin:0 0 10px"><h2 style="font-size:24px;flex:8;margin:0">Your Library</h2><button id="np2" style="flex:0 0 auto">＋</button></div><div id="lib"></div></section>
+<section id="v-lib" hidden><div class="row" style="align-items:center;margin:0 0 10px"><h2 style="font-size:24px;flex:8;margin:0">Your Library</h2><button id="np2" class="ib" title="New playlist" style="flex:0 0 38px;width:38px;height:38px;padding:0;border-radius:50%"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button></div><div id="lib"></div></section>
 <div id="mini" hidden><img id="mth" alt=""><div id="mt"></div><button id="mpp">▶</button></div>
 <nav id="nav"><button data-v="home" class="on"><svg class="o" viewBox="0 0 24 24"><path d="M4 10.2 12 3.5l8 6.7V20.5h-5.3v-5.8H9.3v5.8H4z"/></svg><svg class="a f" viewBox="0 0 24 24"><path d="M4 10.2 12 3.5l8 6.7V20.5h-5.3v-5.8H9.3v5.8H4z"/></svg><small>Home</small></button><button data-v="search"><svg class="o" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/></svg><svg class="a t" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/></svg><small>Search</small></button><button data-v="lib"><svg class="o" viewBox="0 0 24 24"><path d="M5 4v16M10 4v16M15 6.5l4.5 12.5"/></svg><svg class="a t" viewBox="0 0 24 24"><path d="M5 4v16M10 4v16M15 6.5l4.5 12.5"/></svg><small>Your Library</small></button><button id="npb"><svg class="o" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M10 8.5v7l6-3.5z"/></svg><svg class="a f" viewBox="0 0 24 24"><path fill-rule="evenodd" d="M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM10 8.5v7l6-3.5z"/></svg><small>Playing</small></button></nav>
 <div id="v-play"><div class="row" style="margin:0;padding:4px 8px;align-items:center"><button id="pback">⌄</button><span class="m" id="ph" style="flex:8;text-align:center;overflow:hidden;white-space:nowrap;text-overflow:ellipsis"></span></div>
 <div id="pw"><div id="player"></div><div id="shield"></div></div>
-<div id="pin"><div class="row" style="margin:0;align-items:center;flex-wrap:nowrap"><div id="now" class="one" style="flex:1;min-width:0">Nothing loaded</div><button id="nx" title="Show full name" style="flex:0 0 auto;min-width:0;padding:4px 12px">▾</button></div><div class="m" id="pos"></div>
-<div class="row" style="align-items:center;margin-top:6px"><span class="m" id="t1" style="flex:0 0 40px">0:00</span><input type="range" id="sk" min="0" max="1000" value="0" style="flex:8"><span class="m" id="t2" style="flex:0 0 40px;text-align:right">0:00</span></div>
-<div class="row" style="align-items:center;justify-content:center;margin-top:4px"><button id="rev" title="Play from last to first">⇅</button><button id="prev">⏮</button><button id="pp">▶</button><button id="next">⏭</button><button id="lk" title="Like">♡</button><button id="fx" title="Reload player">🔄</button></div>
+<div id="pin"><div class="row" style="margin:0;align-items:center;flex-wrap:nowrap"><div id="now" class="one" style="flex:1;min-width:0">Nothing loaded</div><button id="nx" title="Show full name" style="flex:0 0 34px;min-width:0;padding:0;height:34px;width:34px;border-radius:50%;border:0;background:#ffffff1a">▾</button></div><div class="m" id="pos"></div>
+<div style="margin-top:10px"><input type="range" id="sk" min="0" max="1000" value="0"><div class="m" style="display:flex;justify-content:space-between;margin-top:2px"><span id="t1">0:00</span><span id="t2">0:00</span></div></div>
+<div class="row" style="align-items:center;justify-content:center;margin-top:4px"><button id="rev" title="Play from last to first"><svg viewBox="0 0 24 24"><path d="M8 4v16M4 8l4-4 4 4M16 20V4M12 16l4 4 4-4"/></svg></button><button id="prev">⏮</button><button id="pp">▶</button><button id="next">⏭</button><button id="lk" title="Like">💕</button><button id="fx" title="Reload player"><svg viewBox="0 0 24 24"><path d="M20 11a8 8 0 0 0-14.5-4M4 4v4h4M4 13a8 8 0 0 0 14.5 4M20 20v-4h-4"/></svg></button></div>
 <details style="margin-top:6px"><summary class="m">More options</summary><div class="row"><button id="yt" class="p">📱 Play in YouTube (screen off)</button><button id="nx50" style="flex:0 0 auto">Next 50 ⏭</button></div><div class="m" id="ytinfo" style="margin-top:6px"></div></details></div>
 <ul id="plist"></ul></div>
 </main>
@@ -121,7 +135,7 @@ $('ca').onclick=async()=>{$('lm').textContent='…';$('lm').textContent=await lo
 $('nm').onkeydown=e=>{if(e.key==='Enter')$('li').click()};
 $('out').onclick=()=>{LS.removeItem('ytp.last');location.reload()};
 function setCur(id){if(S)savePos();ensureLiked();S=A.pls.find(p=>p.id===id)||A.pls[0];A.cur=S.id;lp=Math.floor(S.idx/PG);save();renderAll();if(ready)load(false);syncPl(S,false);fetchTitles()}
-const hue=p=>[...p.id].reduce((a,c)=>a+c.charCodeAt(0),0)*37%360,abg=p=>p.liked?'linear-gradient(135deg,#4b2bd6,#8fe0b5)':`hsl(${hue(p)} 55% 38%)`,ai=p=>p.liked?'♥':(p.name[0]||'♪').replace(/[<&]/g,''),en=t=>t.replace(/</g,'&lt;');
+const hue=p=>[...p.id].reduce((a,c)=>a+c.charCodeAt(0),0)*37%360,abg=p=>p.liked?'linear-gradient(135deg,#4b2bd6,#8fe0b5)':`hsl(${hue(p)} 55% 38%)`,ai=p=>p.liked?'💕':(p.name[0]||'♪').replace(/[<&]/g,''),en=t=>t.replace(/</g,'&lt;');
 function ensureLiked(){if(!A.pls.find(p=>p.id==='liked')){const l=mk('Liked Songs');l.id='liked';l.liked=true;A.pls.unshift(l)}}
 function renderAll(){$('tiles').innerHTML=A.pls.map(p=>`<div class="tile${p.id===S.id?' cur':''}" data-id="${p.id}"><div class="art" style="background:${abg(p)}">${ai(p)}</div><div class="tn">${en(p.name)}</div><div class="m">${p.items.length} songs</div></div>`).join('');
   [...$('tiles').children].forEach(t=>t.onclick=()=>{setCur(t.dataset.id);toast('Selected "'+S.name+'"')});
@@ -131,8 +145,8 @@ function renderAll(){$('tiles').innerHTML=A.pls.map(p=>`<div class="tile${p.id==
 $('pls').onchange=e=>setCur(e.target.value);
 function openDg(p){editing=p;$('dt').textContent=p?'Edit playlist':'New playlist';$('dn').value=p?p.name:'Playlist '+(A.pls.length+1);$('dl').value=p&&p.src?'https://www.youtube.com/playlist?list='+p.src:'';$('dd').style.display=p?'':'none';$('dg').showModal()}
 $('np').onclick=()=>{if(A.pls.length>=MAXPL)return toast('Maximum '+MAXPL+' playlists');openDg(null)};const fmt=t=>{t=Math.max(0,t|0);return(t/60|0)+':'+String(t%60).padStart(2,'0')};let sd=false;
-$('sk').oninput=()=>{sd=true};$('sk').onchange=()=>{try{if(alive()){const d=P.getDuration();if(d)P.seekTo(d*$('sk').value/1000,true)}}catch(e){}sd=false};
-setInterval(()=>{if(sd||!alive())return;try{const d=P.getDuration(),c=P.getCurrentTime();if(d>0){$('sk').value=c/d*1000;$('t1').textContent=fmt(c);$('t2').textContent=fmt(d)}}catch(e){}},500);
+$('sk').oninput=()=>{sd=true;$('sk').style.setProperty('--p',$('sk').value/10+'%')};$('sk').onchange=()=>{try{if(alive()){const d=P.getDuration();if(d)P.seekTo(d*$('sk').value/1000,true)}}catch(e){}sd=false};
+setInterval(()=>{if(sd||!alive())return;try{const d=P.getDuration(),c=P.getCurrentTime();if(d>0){$('sk').value=c/d*1000;$('sk').style.setProperty('--p',c/d*100+'%');$('t1').textContent=fmt(c);$('t2').textContent=fmt(d)}}catch(e){}},500);
 $('fx').onclick=fixPlayer;
 let curV='home';function setNav(v){document.querySelectorAll('#nav button').forEach(b=>b.classList.toggle('on',(b.dataset.v||'play')===v))}
 function show(v){curV=v;['home','search','lib'].forEach(k=>$('v-'+k).hidden=k!==v);if(!$('v-play').classList.contains('open'))setNav(v)}
@@ -158,7 +172,7 @@ $('plist').onclick=e=>{const li=e.target.closest('li');if(!li)return;S.idx=+li.d
 $('nx').onclick=()=>{const o=$('now').classList.toggle('one');$('nx').textContent=o?'▾':'▴'};
 $('pw').onclick=()=>$('pp').click();
 const Lk=()=>A.pls.find(p=>p.id==='liked');
-function likeSt(){const c=S&&S.items[S.idx],l=Lk(),on=!!(c&&l&&l.items.some(x=>x.id===c.id));$('lk').textContent=on?'♥':'♡';$('lk').style.color=on?'var(--g)':''}
+function likeSt(){const c=S&&S.items[S.idx],l=Lk(),on=!!(c&&l&&l.items.some(x=>x.id===c.id));$('lk').textContent='💕';$('lk').classList.toggle('liked',on)}
 $('lk').onclick=()=>{const c=S.items[S.idx],l=Lk();if(!c||!l)return;const i=l.items.findIndex(x=>x.id===c.id);
   if(i>=0){l.items.splice(i,1);if(l===S){if(i<S.idx)S.idx--;if(S.idx>=l.items.length)S.idx=Math.max(0,l.items.length-1)}toast('Removed from Liked Songs')}
   else{l.items.unshift({id:c.id,t:c.t});if(l===S)S.idx++;toast('Saved to Liked Songs')}save();renderAll()};
