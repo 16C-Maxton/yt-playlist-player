@@ -62,6 +62,17 @@ button.on{color:var(--g);box-shadow:none;border-color:var(--g)}
 #np,#ed,#sy,#add,#clear{flex:0 0 auto}#clear:hover,#dd:hover{color:#ff7b7b;border-color:#ff7b7b66;background:#ff7b7b14}
 #rev,#fx,#lk{flex:0 0 44px;min-width:0;width:44px;height:44px;padding:0;border-radius:50%;font-size:22px;display:inline-flex;align-items:center;justify-content:center;background:none}
 #rev svg,#fx svg{width:22px;height:22px}#rev,#fx{color:#b3b3b3}#rev.on{color:var(--g);border:0}
+*{-webkit-tap-highlight-color:transparent}button:focus,button:focus-visible{outline:none}
+button{transition:background .35s,border-color .35s,transform .1s,opacity .2s}button:active{transition-duration:.05s;background:rgba(255,255,255,.16);border-color:rgba(255,255,255,.4)}
+button.p:active{background:#4be07f;border-color:#4be07f}
+#ptop{display:flex;align-items:center;gap:8px;padding:10px 12px 6px}
+#ptop button{flex:0 0 40px;width:40px;height:40px;padding:0;border:0;background:none;border-radius:50%;display:flex;align-items:center;justify-content:center}#ptop button:active{background:rgba(255,255,255,.16)}
+#ptop svg{width:26px;height:26px;fill:none;stroke:#fff;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}#ptop circle{fill:#fff;stroke:none}
+#phd{flex:1;text-align:center;min-width:0}#phd small{display:block;font-size:12px;color:#ffffffcc}#ph{display:block;font-size:13px;font-weight:800;letter-spacing:.6px;text-transform:uppercase;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+#prev,#next{flex:0 0 48px;min-width:0;width:48px;height:48px;padding:0;border-radius:50%;display:inline-flex;align-items:center;justify-content:center}
+#prev:active,#next:active,#rev:active,#fx:active,#lk:active,#nx:active,#out:active{background:rgba(255,255,255,.16)}
+#mini button{flex:0 0 40px;width:40px;height:40px;padding:0;border-radius:50%;display:flex;align-items:center;justify-content:center}#mini button:active{background:rgba(255,255,255,.16)}
+#nav button:active{background:none;opacity:1}#pp:active{background:#e6e6e6}
 </style></head><body>
 <svg width="0" height="0" style="position:absolute"><symbol id="logo" viewBox="0 0 100 100"><defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#1ed760"/><stop offset="1" stop-color="#0b7a35"/></linearGradient></defs><path d="M50 20 L86 30 V54 C86 76 68 88 50 96 C32 88 14 76 14 54 V30 Z" fill="url(#lg)" stroke="#f5c542" stroke-width="4" stroke-linejoin="round"/><path d="M32 24 V9 L40 17 L50 4 L60 17 L68 9 V24 Z" fill="#f5c542"/><text x="50" y="68" text-anchor="middle" font-family="Georgia,serif" font-weight="900" font-size="28" fill="#08130c">16C</text></symbol></svg>
 <div id="splash"><svg viewBox="0 0 100 100"><use href="#logo"/></svg><div class="sn">16C PLAYER</div><div class="m">The 16th century squad</div></div>
@@ -82,7 +93,7 @@ button.on{color:var(--g);box-shadow:none;border-color:var(--g)}
 <section id="v-lib" hidden><div class="row" style="align-items:center;margin:0 0 10px"><h2 style="font-size:24px;flex:8;margin:0">Your Library</h2><button id="np2" class="ib" title="New playlist" style="flex:0 0 38px;width:38px;height:38px;padding:0;border-radius:50%"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button></div><div id="lib"></div></section>
 <div id="mini" hidden><img id="mth" alt=""><div id="mt"></div><button id="mpp">▶</button></div>
 <nav id="nav"><button data-v="home" class="on"><svg class="o" viewBox="0 0 24 24"><path d="M4 10.2 12 3.5l8 6.7V20.5h-5.3v-5.8H9.3v5.8H4z"/></svg><svg class="a f" viewBox="0 0 24 24"><path d="M4 10.2 12 3.5l8 6.7V20.5h-5.3v-5.8H9.3v5.8H4z"/></svg><small>Home</small></button><button data-v="search"><svg class="o" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/></svg><svg class="a t" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/></svg><small>Search</small></button><button data-v="lib"><svg class="o" viewBox="0 0 24 24"><path d="M5 4v16M10 4v16M15 6.5l4.5 12.5"/></svg><svg class="a t" viewBox="0 0 24 24"><path d="M5 4v16M10 4v16M15 6.5l4.5 12.5"/></svg><small>Your Library</small></button><button id="npb"><svg class="o" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M10 8.5v7l6-3.5z"/></svg><svg class="a f" viewBox="0 0 24 24"><path fill-rule="evenodd" d="M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM10 8.5v7l6-3.5z"/></svg><small>Playing</small></button></nav>
-<div id="v-play"><div class="row" style="margin:0;padding:4px 8px;align-items:center"><button id="pback">⌄</button><span class="m" id="ph" style="flex:8;text-align:center;overflow:hidden;white-space:nowrap;text-overflow:ellipsis"></span></div>
+<div id="v-play"><div id="ptop"><button id="pback" aria-label="Minimise"><svg viewBox="0 0 24 24"><path d="M5 9l7 7 7-7"/></svg></button><div id="phd"><small>Playing from Playlist</small><b id="ph"></b></div><button id="pmore" aria-label="More"><svg viewBox="0 0 24 24"><circle cx="12" cy="5" r="1.7"/><circle cx="12" cy="12" r="1.7"/><circle cx="12" cy="19" r="1.7"/></svg></button></div>
 <div id="pw"><div id="player"></div><div id="shield"></div></div>
 <div id="pin"><div class="row" style="margin:0;align-items:center;flex-wrap:nowrap"><div id="now" class="one" style="flex:1;min-width:0">Nothing loaded</div><button id="nx" title="Show full name" style="flex:0 0 34px;min-width:0;padding:0;height:34px;width:34px;border-radius:50%;border:0;background:#ffffff1a">▾</button></div><div class="m" id="pos"></div>
 <div style="margin-top:10px"><input type="range" id="sk" min="0" max="1000" value="0"><div class="m" style="display:flex;justify-content:space-between;margin-top:2px"><span id="t1">0:00</span><span id="t2">0:00</span></div></div>
@@ -162,7 +173,7 @@ $('sy').onclick=async()=>{await cloudPull(A.name);syncPl(S,true)};
 const ids=t=>{const o=[],re=/(?:v=|youtu\.be\/|shorts\/|embed\/|live\/)([\w-]{11})|(?:^|[\s,;])([\w-]{11})(?=$|[\s,;])/gm;let m;while((m=re.exec(t)))o.push(m[1]||m[2]);return o};
 function addIds(a,p=S){const have=new Set(p.items.map(x=>x.id));let n=0,skip=0;for(const id of a){if(have.has(id)||p.rm.includes(id))continue;if(p.items.length>=MAX){skip++;continue}p.items.push({id,t:TT[id]||''});have.add(id);n++}saveTT();save();if(p===S){$('plist')._k='';renderAll();fetchTitles()}return{n,skip}}
 const es=t=>t.replace(/&/g,'&amp;').replace(/</g,'&lt;');
-function renderPlay(){const n=S.items.length,ul=$('plist');$('ph').textContent=n?`${S.name} · ${S.idx+1}/${n}`:S.name;
+function renderPlay(){const n=S.items.length,ul=$('plist');$('ph').textContent=S.name;
   const k=S.id+':'+n;let moved=false;
   if(ul._k!==k){ul._k=k;ul._c=null;ul.innerHTML=S.items.map((x,i)=>`<li data-i="${i}"><b>${i+1}</b><img loading="lazy" alt="" src="https://i.ytimg.com/vi/${x.id}/default.jpg"><span>${es(x.t||x.id)}</span></li>`).join('');moved=true}
   else if(ul._c!==S.idx){const o=ul.children[ul._c];if(o)o.classList.remove('cur');moved=true}
@@ -171,6 +182,7 @@ function refreshPT(){const ul=$('plist');[...ul.children].forEach((li,k)=>{const
 $('plist').onclick=e=>{const li=e.target.closest('li');if(!li)return;S.idx=+li.dataset.i;S.t=0;save();load(true)};
 $('nx').onclick=()=>{const o=$('now').classList.toggle('one');$('nx').textContent=o?'▾':'▴'};
 $('pw').onclick=()=>$('pp').click();
+$('pmore').onclick=()=>{const d=$('pin').querySelector('details');d.open=!d.open;if(d.open)d.scrollIntoView({block:'center',behavior:'smooth'})};
 const Lk=()=>A.pls.find(p=>p.id==='liked');
 function likeSt(){const c=S&&S.items[S.idx],l=Lk(),on=!!(c&&l&&l.items.some(x=>x.id===c.id));$('lk').textContent='💕';$('lk').classList.toggle('liked',on)}
 $('lk').onclick=()=>{const c=S.items[S.idx],l=Lk();if(!c||!l)return;const i=l.items.findIndex(x=>x.id===c.id);
