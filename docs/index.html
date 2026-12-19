@@ -74,6 +74,7 @@ button.p:active{background:#4be07f;border-color:#4be07f}
 #mini button{flex:0 0 40px;width:40px;height:40px;padding:0;border-radius:50%;display:flex;align-items:center;justify-content:center}#mini button:active{background:rgba(255,255,255,.16)}
 #nav button:active{background:none;opacity:1}#pp:active{background:#e6e6e6}
 #ptop{position:sticky;top:0;z-index:5;margin-bottom:-56px;background:linear-gradient(to bottom,rgba(0,0,0,.6),rgba(0,0,0,0))}
+#tap{position:fixed;inset:0;z-index:60;background:#000c;display:flex;align-items:center;justify-content:center}#tapb{font-size:20px;padding:16px 32px}
 </style></head><body>
 <svg width="0" height="0" style="position:absolute"><symbol id="logo" viewBox="0 0 100 100"><defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#1ed760"/><stop offset="1" stop-color="#0b7a35"/></linearGradient></defs><path d="M50 20 L86 30 V54 C86 76 68 88 50 96 C32 88 14 76 14 54 V30 Z" fill="url(#lg)" stroke="#f5c542" stroke-width="4" stroke-linejoin="round"/><path d="M32 24 V9 L40 17 L50 4 L60 17 L68 9 V24 Z" fill="#f5c542"/><text x="50" y="68" text-anchor="middle" font-family="Georgia,serif" font-weight="900" font-size="28" fill="#08130c">16C</text></symbol></svg>
 <div id="splash"><svg viewBox="0 0 100 100"><use href="#logo"/></svg><div class="sn">YOUTUBE PLAYER</div><div class="m">The 16th century squad</div></div>
@@ -104,6 +105,7 @@ button.p:active{background:#4be07f;border-color:#4be07f}
 </main>
 <dialog id="dg"><h2 id="dt">Playlist</h2><input id="dn" placeholder="Name"><div style="height:8px"></div><input id="dl" placeholder="YouTube playlist link (for auto-sync, optional)">
 <div class="row"><button id="ds" class="p">Save</button><button id="dd">Delete</button><button id="dc">Cancel</button></div></dialog>
+<div id="tap" hidden><button class="p" id="tapb">▶ Tap to resume</button></div>
 <div id="toast"></div>
 <script>
 const MAX=5000,PG=300,MAXPL=50,$=i=>document.getElementById(i),LS=localStorage,TT=(()=>{try{return JSON.parse(localStorage.getItem('ytp.tt'))||{}}catch(e){return{}}})();let lp=0;
@@ -126,6 +128,7 @@ function cloudNow(){const c=FB();if(!c||!A)return;const ts0=A.ts,b=body(A);if(b.
 function cloudSave(){if(!FB()||!A||cst)return;cst=setTimeout(()=>{cst=0;cloudNow()},15000)}
 function newAcct(name){const a={name,pls:[],cur:''};try{const o=JSON.parse(LS.getItem('ytp.v1'));if(o&&o.items&&o.items.length&&!LS.getItem('ytp.mig')){const p=mk('My playlist');Object.assign(p,{items:o.items,idx:o.idx||0,t:o.t||0,rev:!!o.rev});a.pls.push(p);LS.setItem('ytp.mig','1')}}catch(e){}
   if(!a.pls.length)a.pls.push(mk('My playlist'));a.cur=a.pls[0].id;return a}
+let bootPull=Promise.resolve();
 function enter(){if(A.key){KEY=A.key;LS.setItem('ytp.key',KEY)}else if(KEY)A.key=KEY;$('key').value=KEY;try{LS.setItem(ak(A.name),ser(A))}catch(e){}LS.setItem('ytp.last',A.name);$('login').hidden=true;$('app').hidden=false;$('who').textContent=A.name+' ☁';show('home');const h=new Date().getHours();$('hi').textContent=(h<12?'Good morning':h<18?'Good afternoon':'Good evening')+', '+A.name;setCur(A.cur)}
 async function cloudPull(name){try{const c=FB(),r=await fetch(fbu(c,name));if(r.status===404){cloudNow();return}if(!r.ok)return;const n=deser((await r.json()).fields.data.stringValue);
   if((n.ts||0)>(A.cts||0)){const cid=S&&S.items[S.idx]&&S.items[S.idx].id,pid=S&&S.id;n.cts=n.ts;A=n;try{LS.setItem(ak(A.name),ser(A))}catch(e){}
@@ -133,7 +136,7 @@ async function cloudPull(name){try{const c=FB(),r=await fetch(fbu(c,name));if(r.
     S=A.pls.find(p=>p.id===pid)||A.pls.find(p=>p.id===A.cur)||A.pls[0];A.cur=S.id;lp=Math.floor(S.idx/PG);$('plist')._k='';renderAll();fetchTitles();
     const nid=S.items[S.idx]&&S.items[S.idx].id;if(ready&&nid!==cid)load(false);toast('Synced from cloud')}}catch(e){}}
 async function login(name,create){name=name.trim().replace(/\s+/g,' ');if(!name)return 'Enter a name';const c=FB(),loc=LS.getItem(ak(name));
-  if(c&&loc&&!create){A=deser(loc);enter();cloudPull(name);return ''}
+  if(c&&loc&&!create){A=deser(loc);enter();bootPull=cloudPull(name);return ''}
   try{if(c){
       if(create){const a=loc?deser(loc):newAcct(name);a.ts=a.cts=Date.now();const r=await fetch(fbu(c,'','documentId='+did(name)+'&'),{method:'POST',headers:HJ,body:body(a)});
         if(r.status===409)return 'That name is already taken';if(!r.ok)return 'Cloud error '+r.status+'. Check your cloud setup.';A=a}
@@ -263,4 +266,7 @@ if(window.YT&&YT.Player)onYouTubeIframeAPIReady();else{const y=document.createEl
 setTimeout(()=>{$('splash').style.opacity=0;setTimeout(()=>$('splash').hidden=true,500)},1500);
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 const last=LS.getItem('ytp.last');if(last)login(last,false).then(m=>{if(m)$('lm').textContent=m});
+if(/[?&]autoplay=1/.test(location.search)&&last){(async()=>{await Promise.race([bootPull,new Promise(r=>setTimeout(r,4000))]);const t0=Date.now();
+  const iv=setInterval(()=>{if(ready&&S&&S.items.length){clearInterval(iv);openP();setTimeout(()=>{load(true);setTimeout(()=>{try{if(P.getPlayerState()!==1)$('tap').hidden=false}catch(e){$('tap').hidden=false}},3000)},500)}else if(Date.now()-t0>15000)clearInterval(iv)},300)})()}
+$('tapb').onclick=()=>{$('tap').hidden=true;load(true)};
 </script></body></html>
