@@ -184,6 +184,12 @@ function refreshPT(){const ul=$('plist');[...ul.children].forEach((li,k)=>{const
 $('plist').onclick=e=>{const li=e.target.closest('li');if(!li)return;S.idx=+li.dataset.i;S.t=0;save();load(true)};
 $('nx').onclick=()=>{const o=$('now').classList.toggle('one');$('nx').textContent=o?'▾':'▴'};
 $('pw').onclick=()=>$('pp').click();
+document.addEventListener('keydown',e=>{if(e.ctrlKey||e.metaKey||e.altKey)return;const t=e.target;if(t&&t.matches&&t.matches('textarea,select,input:not([type=range]),[contenteditable]'))return;
+  if(!$('login').hidden||$('dg').open||!A||!S)return;const k=e.key;if(![' ','ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].includes(k))return;
+  e.preventDefault();const ab=document.activeElement;if(ab&&(ab.tagName==='BUTTON'||ab.type==='range'))ab.blur();if(!alive())return;
+  try{if(k===' ')$('pp').click();
+    else if(k==='ArrowRight'||k==='ArrowLeft'){const c=P.getCurrentTime(),d=P.getDuration()||1e9;P.seekTo(Math.max(0,Math.min(d,c+(k==='ArrowRight'?10:-10))),true);toast(k==='ArrowRight'?'⏩ +10 s':'⏪ −10 s')}
+    else{const v=Math.max(0,Math.min(100,(P.isMuted()?0:P.getVolume())+(k==='ArrowUp'?10:-10)));if(v>0&&P.isMuted())P.unMute();P.setVolume(v);toast('🔊 Volume '+v+'%')}}catch(x){}});
 const Lk=()=>A.pls.find(p=>p.id==='liked');
 function likeSt(){const c=S&&S.items[S.idx],l=Lk(),on=!!(c&&l&&l.items.some(x=>x.id===c.id));$('lk').textContent='💕';$('lk').classList.toggle('liked',on)}
 $('lk').onclick=()=>{const c=S.items[S.idx],l=Lk();if(!c||!l)return;const i=l.items.findIndex(x=>x.id===c.id);
@@ -211,8 +217,9 @@ function mkPlayer(){ready=false;try{P&&P.destroy&&P.destroy()}catch(e){}$('pw').
   P=new YT.Player('player',{playerVars:{playsinline:1,rel:0,controls:0,disablekb:1,fs:0,iv_load_policy:3,modestbranding:1,origin:location.origin},events:{onReady:()=>{ready=everReady=true;if(S)load(false)},onStateChange:st,onError:()=>{let id='';try{id=P.getVideoData().video_id}catch(e){}setTimeout(()=>{try{const s2=P.getPlayerState();if(P.getVideoData().video_id===id&&s2!==1&&s2!==3){const k=win.findIndex(i=>S.items[i]&&S.items[i].id===id);if(k>=0&&k<win.length-1)P.nextVideo();else step(1)}}catch(e){step(1)}},1500)}}})}
 function onYouTubeIframeAPIReady(){mkPlayer()}
 const alive=()=>{try{return ready&&P&&typeof P.getPlayerState==='function'&&document.body.contains(P.getIframe())&&P.getPlayerState()!==undefined}catch(e){return false}};
-function savePos(){try{if(alive()&&S){const c=S.items[S.idx],vd=P.getVideoData();if(c&&vd&&vd.video_id===c.id&&[1,2,3].includes(P.getPlayerState()))S.t=P.getCurrentTime()}}catch(e){}if(A){save();cloudNow()}}
+function savePos(){try{if(alive()&&S){const c=S.items[S.idx],vd=P.getVideoData();if(c&&vd&&vd.video_id===c.id&&[1,2,3].includes(P.getPlayerState()))S.t=ct()}}catch(e){}if(A){save();cloudNow()}}
 function fixPlayer(){savePos();if(window.YT&&YT.Player){mkPlayer();toast('Player reloaded')}else location.reload()}
+const ct=()=>{const c=P.getCurrentTime(),d=P.getDuration();return d>0&&c>d-8?0:c};
 let win=[];
 function playFrom(play){const n=S.items.length,d=S.rev?-1:1;win=[];for(let i=S.idx;i>=0&&i<n&&win.length<50;i+=d)win.push(i);if(!win.length)return;
   const o={playlist:win.map(i=>S.items[i].id),index:0,startSeconds:Math.floor(S.t||0)};play?P.loadPlaylist(o):P.cuePlaylist(o)}
@@ -221,7 +228,7 @@ function follow(){try{const id=P.getVideoData().video_id,cur=S.items[S.idx];if(!
 function load(play){const c=S.items[S.idx];lp=Math.floor(S.idx/PG);if(ready&&c)playFrom(play);setTimeout(()=>{$('now').classList.add('one');$('nx').textContent='▾';render();meta()},0)}
 function step(d){if(!S.items.length)return;let n=S.idx+(S.rev?-d:d);if(n<0||n>=S.items.length){if(d>0)n=S.rev?S.items.length-1:0;else n=S.idx}S.idx=n;S.t=0;save();load(true)}
 function st(e){const s=e.data;{const t=s===1?'⏸':'▶';$('pp').textContent=t;$('mpp').textContent=t}if('mediaSession' in navigator)navigator.mediaSession.playbackState=s===1?'playing':'paused';
-  clearInterval(tick);if(s===1){try{if(P.isMuted())P.unMute()}catch(e){}tick=setInterval(()=>{try{const vd=P.getVideoData();if(vd&&S.items[S.idx]&&vd.video_id===S.items[S.idx].id)S.t=P.getCurrentTime()}catch(e){}save()},4000)}if(s===1||s===3)follow();if(s===0){const k=win.findIndex(i=>i===S.idx);if(k<0||k===win.length-1){S.t=0;step(1)}}if(s===1)meta()}
+  clearInterval(tick);if(s===1){try{if(P.isMuted())P.unMute()}catch(e){}tick=setInterval(()=>{try{const vd=P.getVideoData();if(vd&&S.items[S.idx]&&vd.video_id===S.items[S.idx].id)S.t=ct()}catch(e){}save()},4000)}if(s===1||s===3)follow();if(s===0){const k=win.findIndex(i=>i===S.idx);if(k<0||k===win.length-1){S.t=0;step(1)}}if(s===1)meta()}
 function meta(){if(!('mediaSession' in navigator))return;const c=S.items[S.idx];if(!c)return;
   navigator.mediaSession.metadata=new MediaMetadata({title:c.t||c.id,artist:S.name,artwork:[{src:`https://i.ytimg.com/vi/${c.id}/hqdefault.jpg`,sizes:'480x360',type:'image/jpeg'}]});
   const a=(n,f)=>{try{navigator.mediaSession.setActionHandler(n,f)}catch(e){}};a('play',()=>P.playVideo());a('pause',()=>P.pauseVideo());a('nexttrack',()=>step(1));a('previoustrack',()=>step(-1))}
@@ -265,5 +272,6 @@ setTimeout(()=>{$('splash').style.opacity=0;setTimeout(()=>$('splash').hidden=tr
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 const last=LS.getItem('ytp.last');if(last)login(last,false).then(m=>{if(m)$('lm').textContent=m});
 if(/[?&]autoplay=1/.test(location.search)&&last){(async()=>{await Promise.race([bootPull,new Promise(r=>setTimeout(r,4000))]);const t0=Date.now();
-  const iv=setInterval(()=>{if(ready&&S&&S.items.length){clearInterval(iv);openP();setTimeout(()=>{load(true)},500)}else if(Date.now()-t0>15000)clearInterval(iv)},300)})()}
+  const iv=setInterval(()=>{if(ready&&S&&S.items.length){clearInterval(iv);openP();setTimeout(()=>{const c0=S.items[S.idx],i0=S.idx,t0=S.t||0;if(c0)toast('Resuming "'+(c0.t||c0.id)+'" at '+fmt(t0));load(true);
+    setTimeout(()=>{try{const vd=P.getVideoData();if(c0&&vd&&vd.video_id&&vd.video_id!==c0.id){win=[];S.idx=i0;S.t=0;P.loadVideoById({videoId:c0.id,startSeconds:t0})}}catch(e){}},3500)},500)}else if(Date.now()-t0>15000)clearInterval(iv)},300)})()}
 </script></body></html>
