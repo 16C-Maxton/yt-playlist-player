@@ -74,6 +74,7 @@ button.p:active{background:#4be07f;border-color:#4be07f}
 #mini button{flex:0 0 40px;width:40px;height:40px;padding:0;border-radius:50%;display:flex;align-items:center;justify-content:center}#mini button:active{background:rgba(255,255,255,.16)}
 #nav button:active{background:none;opacity:1}#pp:active{background:#e6e6e6}
 #ptop{position:sticky;top:0;z-index:5;margin-bottom:-56px;background:linear-gradient(to bottom,rgba(0,0,0,.6),rgba(0,0,0,0))}
+#splash{pointer-events:none}
 </style></head><body>
 <svg width="0" height="0" style="position:absolute"><symbol id="logo" viewBox="0 0 100 100"><defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#1ed760"/><stop offset="1" stop-color="#0b7a35"/></linearGradient></defs><path d="M50 20 L86 30 V54 C86 76 68 88 50 96 C32 88 14 76 14 54 V30 Z" fill="url(#lg)" stroke="#f5c542" stroke-width="4" stroke-linejoin="round"/><path d="M32 24 V9 L40 17 L50 4 L60 17 L68 9 V24 Z" fill="#f5c542"/><text x="50" y="68" text-anchor="middle" font-family="Georgia,serif" font-weight="900" font-size="28" fill="#08130c">16C</text></symbol></svg>
 <div id="splash"><svg viewBox="0 0 100 100"><use href="#logo"/></svg><div class="sn">YOUTUBE PLAYER</div><div class="m">The 16th century squad</div></div>
@@ -99,14 +100,22 @@ button.p:active{background:#4be07f;border-color:#4be07f}
 <div id="pin"><div class="row" style="margin:0;align-items:center;flex-wrap:nowrap"><div id="now" class="one" style="flex:1;min-width:0">Nothing loaded</div><button id="nx" title="Show full name" style="flex:0 0 34px;min-width:0;padding:0;height:34px;width:34px;border-radius:50%;border:0;background:#ffffff1a">▾</button></div><div class="m" id="pos"></div>
 <div style="margin-top:10px"><input type="range" id="sk" min="0" max="1000" value="0"><div class="m" style="display:flex;justify-content:space-between;margin-top:2px"><span id="t1">0:00</span><span id="t2">0:00</span></div></div>
 <div class="row" style="align-items:center;justify-content:center;margin-top:4px"><button id="rev" title="Play from last to first"><svg viewBox="0 0 24 24"><path d="M8 4v16M4 8l4-4 4 4M16 20V4M12 16l4 4 4-4"/></svg></button><button id="prev">⏮</button><button id="pp">▶</button><button id="next">⏭</button><button id="lk" title="Like">💕</button><button id="fx" title="Reload player"><svg viewBox="0 0 24 24"><path d="M20 11a8 8 0 0 0-14.5-4M4 4v4h4M4 13a8 8 0 0 0 14.5 4M20 20v-4h-4"/></svg></button></div>
-<details style="margin-top:6px"><summary class="m">More options</summary><div class="row"><button id="yt" class="p">📱 Play in YouTube (screen off)</button><button id="nx50" style="flex:0 0 auto">Next 50 ⏭</button></div><div class="m" id="ytinfo" style="margin-top:6px"></div></details></div>
+<details style="margin-top:6px"><summary class="m">More options</summary><div class="row"><button id="yt" class="p">📱 Play in YouTube (screen off)</button><button id="nx50" style="flex:0 0 auto">Next 50 ⏭</button></div><div class="m" id="ytinfo" style="margin-top:6px"></div><div class="row"><button id="dbg">Debug log</button></div></details></div>
 <ul id="plist"></ul></div>
 </main>
 <dialog id="dg"><h2 id="dt">Playlist</h2><input id="dn" placeholder="Name"><div style="height:8px"></div><input id="dl" placeholder="YouTube playlist link (for auto-sync, optional)">
 <div class="row"><button id="ds" class="p">Save</button><button id="dd">Delete</button><button id="dc">Cancel</button></div></dialog>
+<dialog id="lgd"><h2>Debug log</h2><textarea id="lgt" readonly style="height:50vh"></textarea><div class="row"><button id="lgc" class="p">Copy</button><button id="lgx">Close</button></div></dialog>
 <div id="toast"></div>
 <script>
 const MAX=5000,PG=300,MAXPL=50,$=i=>document.getElementById(i),LS=localStorage,TT=(()=>{try{return JSON.parse(localStorage.getItem('ytp.tt'))||{}}catch(e){return{}}})();let lp=0;
+const LOG=(()=>{try{return JSON.parse(localStorage.getItem('ytp.log'))||[]}catch(e){return[]}})();
+function dbg(m){LOG.push(new Date().toTimeString().slice(0,8)+' '+m);if(LOG.length>120)LOG.shift();try{localStorage.setItem('ytp.log',JSON.stringify(LOG))}catch(e){}}
+{const pb=+localStorage.getItem('ytp.beat')||0;dbg('--- app opened (previous page last alive '+(pb?new Date(pb).toTimeString().slice(0,8):'never')+')')}
+setInterval(()=>{try{localStorage.setItem('ytp.beat',Date.now())}catch(e){}},5000);
+addEventListener('error',e=>dbg('ERROR '+e.message+' line '+(e.lineno||'?')));addEventListener('unhandledrejection',e=>dbg('REJECT '+((e.reason&&e.reason.message)||e.reason)));
+document.addEventListener('visibilitychange',()=>dbg('page '+(document.hidden?'hidden':'visible')));addEventListener('pageshow',e=>dbg('pageshow persisted='+e.persisted));
+document.addEventListener('freeze',()=>dbg('FROZEN by browser'));document.addEventListener('resume',()=>dbg('resumed'));
 const norm=n=>n.trim().replace(/\s+/g,' ').toLowerCase(),ak=n=>'ytp.a.'+norm(n);
 const saveTT=()=>{try{LS.setItem('ytp.tt',JSON.stringify(TT))}catch(e){}};
 const ser=a=>JSON.stringify({...a,pls:a.pls.map(p=>({...p,items:p.items.map(x=>x.id).join('')}))});
@@ -159,7 +168,7 @@ $('pls').onchange=e=>setCur(e.target.value);
 function openDg(p){editing=p;$('dt').textContent=p?'Edit playlist':'New playlist';$('dn').value=p?p.name:'Playlist '+(A.pls.length+1);$('dl').value=p&&p.src?'https://www.youtube.com/playlist?list='+p.src:'';$('dd').style.display=p?'':'none';$('dg').showModal()}
 $('np').onclick=()=>{if(A.pls.length>=MAXPL)return toast('Maximum '+MAXPL+' playlists');openDg(null)};const fmt=t=>{t=Math.max(0,t|0);return(t/60|0)+':'+String(t%60).padStart(2,'0')};let sd=false;
 $('sk').oninput=()=>{sd=true;$('sk').style.setProperty('--p',$('sk').value/10+'%')};$('sk').onchange=()=>{try{if(alive()){const d=P.getDuration();if(d)P.seekTo(d*$('sk').value/1000,true)}}catch(e){}sd=false};
-setInterval(()=>{if(sd||!alive())return;try{const d=P.getDuration(),c=P.getCurrentTime();if(d>0){$('sk').value=c/d*1000;$('sk').style.setProperty('--p',c/d*100+'%');$('t1').textContent=fmt(c);$('t2').textContent=fmt(d)}}catch(e){}},500);
+setInterval(()=>{if(!alive())return;sync();if(sd)return;try{const d=P.getDuration(),c=P.getCurrentTime();if(d>0){$('sk').value=c/d*1000;$('sk').style.setProperty('--p',c/d*100+'%');$('t1').textContent=fmt(c);$('t2').textContent=fmt(d)}}catch(e){}},500);
 $('fx').onclick=fixPlayer;
 let curV='home';function setNav(v){document.querySelectorAll('#nav button').forEach(b=>b.classList.toggle('on',(b.dataset.v||'play')===v))}
 function show(v){curV=v;['home','search','lib'].forEach(k=>$('v-'+k).hidden=k!==v);if(!$('v-play').classList.contains('open'))setNav(v)}
@@ -184,8 +193,10 @@ function refreshPT(){const ul=$('plist');[...ul.children].forEach((li,k)=>{const
 $('plist').onclick=e=>{const li=e.target.closest('li');if(!li)return;S.idx=+li.dataset.i;S.t=0;save();load(true)};
 $('nx').onclick=()=>{const o=$('now').classList.toggle('one');$('nx').textContent=o?'▾':'▴'};
 $('pw').onclick=()=>$('pp').click();
+$('dbg').onclick=()=>{$('lgt').value=LOG.join('\n');$('lgd').showModal();$('lgt').scrollTop=1e9};$('lgx').onclick=()=>$('lgd').close();
+$('lgc').onclick=async()=>{try{await navigator.clipboard.writeText($('lgt').value);toast('Copied')}catch(e){$('lgt').select()}};
 document.addEventListener('keydown',e=>{if(e.ctrlKey||e.metaKey||e.altKey)return;const t=e.target;if(t&&t.matches&&t.matches('textarea,select,input:not([type=range]),[contenteditable]'))return;
-  if(!$('login').hidden||$('dg').open||!A||!S)return;const k=e.key;if(![' ','ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].includes(k))return;
+  if(!$('login').hidden||$('dg').open||$('lgd').open||!A||!S)return;const k=e.key;if(![' ','ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].includes(k))return;
   e.preventDefault();const ab=document.activeElement;if(ab&&(ab.tagName==='BUTTON'||ab.type==='range'))ab.blur();if(!alive())return;
   try{if(k===' ')$('pp').click();
     else if(k==='ArrowRight'||k==='ArrowLeft'){const c=P.getCurrentTime(),d=P.getDuration()||1e9;P.seekTo(Math.max(0,Math.min(d,c+(k==='ArrowRight'?10:-10))),true);toast(k==='ArrowRight'?'⏩ +10 s':'⏪ −10 s')}
@@ -227,14 +238,17 @@ setInterval(()=>{if(!want||!S||!alive())return;try{const s=P.getPlayerState(),dt
   if(s===0&&dt>3000){const k=win.findIndex(i=>i===S.idx);if(k<0||k===win.length-1){S.t=0;step(1)}else P.nextVideo()}
   else if((s===5||s===-1)&&dt>5000)P.playVideo()}catch(e){}},2500);
 const ct=()=>{const c=P.getCurrentTime(),d=P.getDuration();return d>0&&c>d-8?0:c};
+let lastLoad=0;
+function sync(){try{if(!S||!alive()||Date.now()-lastLoad<5000||P.getPlayerState()!==1)return;const id=P.getVideoData().video_id,cur=S.items[S.idx];if(!id||(cur&&cur.id===id))return;
+  const i=S.items.findIndex(x=>x.id===id);if(i>=0){dbg('sync: player is on #'+(i+1)+', app showed #'+(S.idx+1));S.idx=i;S.t=0;save();setTimeout(()=>{render();meta()},0)}}catch(e){}}
 let win=[];
 function playFrom(play){const n=S.items.length,d=S.rev?-1:1;win=[];for(let i=S.idx;i>=0&&i<n&&win.length<50;i+=d)win.push(i);if(!win.length)return;
   const o={playlist:win.map(i=>S.items[i].id),index:0,startSeconds:Math.floor(S.t||0)};play?P.loadPlaylist(o):P.cuePlaylist(o)}
 function follow(){try{const id=P.getVideoData().video_id,cur=S.items[S.idx];if(!id||!win.length||(cur&&cur.id===id))return;const k=win.findIndex(i=>S.items[i]&&S.items[i].id===id);
   if(k>=0){S.idx=win[k];S.t=0;save();setTimeout(()=>{render();meta()},0)}}catch(e){}}
-function load(play){const c=S.items[S.idx];lp=Math.floor(S.idx/PG);if(ready&&c)playFrom(play);setTimeout(()=>{$('now').classList.add('one');$('nx').textContent='▾';render();meta()},0)}
+function load(play){lastLoad=Date.now();const c=S.items[S.idx];dbg('load idx '+S.idx+' play='+play);lp=Math.floor(S.idx/PG);if(ready&&c)playFrom(play);setTimeout(()=>{$('now').classList.add('one');$('nx').textContent='▾';render();meta()},0)}
 function step(d){if(!S.items.length)return;let n=S.idx+(S.rev?-d:d);if(n<0||n>=S.items.length){if(d>0)n=S.rev?S.items.length-1:0;else n=S.idx}S.idx=n;S.t=0;save();load(true)}
-function st(e){const s=e.data;lastCh=Date.now();if(s===1){want=true;KA.play().catch(()=>{})}else if(s===2)KA.pause();{const t=s===1?'⏸':'▶';$('pp').textContent=t;$('mpp').textContent=t}if('mediaSession' in navigator)navigator.mediaSession.playbackState=s===1?'playing':'paused';
+function st(e){const s=e.data;dbg('player state '+s+' video '+(()=>{try{return P.getVideoData().video_id}catch(x){return'?'}})()+' app idx '+(S?S.idx:'-'));lastCh=Date.now();if(s===1){want=true;KA.play().catch(()=>{})}else if(s===2)KA.pause();{const t=s===1?'⏸':'▶';$('pp').textContent=t;$('mpp').textContent=t}if('mediaSession' in navigator)navigator.mediaSession.playbackState=s===1?'playing':'paused';
   clearInterval(tick);if(s===1){try{if(P.isMuted())P.unMute()}catch(e){}tick=setInterval(()=>{try{const vd=P.getVideoData();if(vd&&S.items[S.idx]&&vd.video_id===S.items[S.idx].id)S.t=ct()}catch(e){}save()},4000)}if(s===1||s===3)follow();if(s===0){const k=win.findIndex(i=>i===S.idx);if(k<0||k===win.length-1){S.t=0;step(1)}}if(s===1)meta()}
 function meta(){if(!('mediaSession' in navigator))return;const c=S.items[S.idx];if(!c)return;
   navigator.mediaSession.metadata=new MediaMetadata({title:c.t||c.id,artist:S.name,artwork:[{src:`https://i.ytimg.com/vi/${c.id}/hqdefault.jpg`,sizes:'480x360',type:'image/jpeg'}]});
@@ -273,12 +287,12 @@ $('add').onclick=async()=>{const t=$('paste').value;if(!t.trim())return;const b=
 $('clear').onclick=()=>{if(confirm('Remove all videos from this playlist?')){S.items=[];S.idx=0;S.t=0;save();renderAll();ready&&P.stopVideo()}};
 $('key').value=KEY;$('key').oninput=e=>{KEY=e.target.value.trim();LS.setItem('ytp.key',KEY);if(A){A.key=KEY;save()}};
 addEventListener('pagehide',savePos);addEventListener('pageshow',e=>{if(e.persisted)setTimeout(fixPlayer,300)});
-document.addEventListener('visibilitychange',()=>{if(document.hidden)savePos();else if(S){setTimeout(()=>{if(everReady&&!alive())fixPlayer();else try{if(P.isMuted())P.unMute()}catch(e){}},700);cloudPull(A.name);syncPl(S,false)}});
+document.addEventListener('visibilitychange',()=>{if(document.hidden)savePos();else if(S){setTimeout(sync,900);setTimeout(()=>{if(everReady&&!alive())fixPlayer();else try{if(P.isMuted())P.unMute()}catch(e){}},700);cloudPull(A.name);syncPl(S,false)}});
 if(window.YT&&YT.Player)onYouTubeIframeAPIReady();else{const y=document.createElement('script');y.src='https://www.youtube.com/iframe_api';document.head.appendChild(y)}
-setTimeout(()=>{$('splash').style.opacity=0;setTimeout(()=>$('splash').hidden=true,500)},1500);
+setTimeout(()=>{const sp=$('splash');sp.style.opacity=0;setTimeout(()=>sp.hidden=true,500)},1500);
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 const last=LS.getItem('ytp.last');if(last)login(last,false).then(m=>{if(m)$('lm').textContent=m});
 if(/[?&]autoplay=1/.test(location.search)&&last){(async()=>{await Promise.race([bootPull,new Promise(r=>setTimeout(r,4000))]);const t0=Date.now();
   const iv=setInterval(()=>{if(ready&&S&&S.items.length){clearInterval(iv);openP();setTimeout(()=>{const c0=S.items[S.idx],i0=S.idx,t0=S.t||0;if(c0)toast('Resuming "'+(c0.t||c0.id)+'" at '+fmt(t0));load(true);
-    setTimeout(()=>{try{const vd=P.getVideoData();if(c0&&vd&&vd.video_id&&vd.video_id!==c0.id){win=[];S.idx=i0;S.t=0;P.loadVideoById({videoId:c0.id,startSeconds:t0})}}catch(e){}},3500)},500)}else if(Date.now()-t0>15000)clearInterval(iv)},300)})()}
+    setTimeout(()=>{try{const vd=P.getVideoData();if(c0&&vd&&vd.video_id&&vd.video_id!==c0.id){win=[];lastLoad=Date.now();S.idx=i0;S.t=0;P.loadVideoById({videoId:c0.id,startSeconds:t0})}}catch(e){}},3500)},500)}else if(Date.now()-t0>15000)clearInterval(iv)},300)})()}
 </script></body></html>
