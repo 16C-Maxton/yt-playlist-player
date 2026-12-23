@@ -204,7 +204,7 @@ setInterval(()=>{if(!alive())return;sync();if(sd)return;try{const d=P.getDuratio
 $('fx').onclick=fixPlayer;
 let curV='home';function setNav(v){document.querySelectorAll('#nav button').forEach(b=>b.classList.toggle('on',(b.dataset.v||'play')===v))}
 const DESK=()=>matchMedia('(min-width:900px)').matches;
-function show(v){curV=v;$('app').dataset.v=v;['home','search','lib'].forEach(k=>$('v-'+k).hidden=k!==v);if(!$('v-play').classList.contains('open'))setNav(v)}
+function show(v){curV=v;$('app').dataset.v=v;if(v==='list')scrollCur();['home','search','lib'].forEach(k=>$('v-'+k).hidden=k!==v);if(!$('v-play').classList.contains('open'))setNav(v)}
 document.querySelectorAll('#nav [data-v]').forEach(b=>b.onclick=()=>{closeP();show(b.dataset.v)});
 const openP=()=>{$('v-play').classList.add('open');setNav('play')},closeP=()=>{$('v-play').classList.remove('open');setNav(curV)};
 $('npb').onclick=()=>$('v-play').classList.contains('open')?closeP():openP();$('np2').onclick=()=>$('np').click();$('pback').onclick=closeP;$('mini').onclick=e=>{if(e.target.id!=='mpp')openP()};$('mpp').onclick=()=>$('pp').click();
@@ -221,7 +221,8 @@ function renderPlay(){const n=S.items.length,ul=$('plist');$('ph').textContent=S
   const k=S.id+':'+n;let moved=false;
   if(ul._k!==k){ul._k=k;ul._c=null;ul.innerHTML=S.items.map((x,i)=>`<li data-i="${i}"><b>${i+1}</b><img loading="lazy" alt="" src="https://i.ytimg.com/vi/${x.id}/default.jpg"><span>${es(x.t||x.id)}</span></li>`).join('');moved=true}
   else if(ul._c!==S.idx){const o=ul.children[ul._c];if(o)o.classList.remove('cur');moved=true}
-  ul._c=S.idx;const c=ul.children[S.idx];if(c){c.classList.add('cur');if(moved)ul.scrollTop=Math.max(0,c.offsetTop-ul.clientHeight/3)}}
+  ul._c=S.idx;const c=ul.children[S.idx];if(c){c.classList.add('cur');if(moved)scrollCur()}}
+function scrollCur(){requestAnimationFrame(()=>{try{const ul=$('plist'),c=ul.children[S.idx];if(!c)return;const sc=matchMedia('(min-width:900px)').matches?$('vlist'):ul;if(!sc.clientHeight)return;const r=c.getBoundingClientRect(),cr=sc.getBoundingClientRect();sc.scrollTop+=(r.top-cr.top)-sc.clientHeight/2+r.height/2}catch(e){}})}
 function refreshPT(){const ul=$('plist');[...ul.children].forEach((li,k)=>{const x=S.items[k];if(x){const sp=li.children[2],t=x.t||x.id;if(sp.textContent!==t)sp.textContent=t}})}
 $('plist').onclick=e=>{const li=e.target.closest('li');if(!li)return;S.idx=+li.dataset.i;S.t=0;save();load(true)};
 $('nx').onclick=()=>{const o=$('now').classList.toggle('one');$('nx').textContent=o?'▾':'▴'};
