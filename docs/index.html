@@ -93,6 +93,20 @@ button.p:active{background:#4be07f;border-color:#4be07f}
  #pin>details[open]>:not(summary){position:absolute;bottom:100%;right:0;width:320px;background:#282828;padding:10px;border-radius:8px}
  #tiles{grid-template-columns:repeat(auto-fill,minmax(170px,1fr))}
 }
+#vplay,#vlist{display:contents}#lh,#lhp,#rt{display:none}
+@media (min-width:900px){
+ #nav #npb{display:none}
+ #v-play{display:contents}
+ #vplay{display:block;grid-column:3;grid-row:2/4;background:#121212;border-radius:8px;overflow:auto;min-height:0}
+ #rt{display:block;padding:14px 16px;font-size:20px;font-weight:800}
+ #vlist{display:none;grid-column:2;grid-row:2/4;background:linear-gradient(#3a4a52,#121212 340px);border-radius:8px;overflow:auto;min-height:0;padding:24px}
+ main[data-v="list"] #vlist{display:block}
+ #lh{display:flex;gap:24px;align-items:flex-end;margin-bottom:20px}
+ #lh .cov{width:200px;height:200px;border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:72px;font-weight:800;flex:none;box-shadow:0 8px 24px #0008}
+ #lh h1{font-size:56px;margin:6px 0 10px;line-height:1.05}
+ #lhp{display:block;width:56px;height:56px;border-radius:50%;background:var(--g);color:#000;border:0;font-size:22px;padding:0;margin:0 0 16px}
+ #plist{max-height:none;overflow:visible;margin:0;padding:0;background:none}
+}
 </style></head><body>
 <svg width="0" height="0" style="position:absolute"><symbol id="logo" viewBox="0 0 100 100"><defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#1ed760"/><stop offset="1" stop-color="#0b7a35"/></linearGradient></defs><path d="M50 20 L86 30 V54 C86 76 68 88 50 96 C32 88 14 76 14 54 V30 Z" fill="url(#lg)" stroke="#f5c542" stroke-width="4" stroke-linejoin="round"/><path d="M32 24 V9 L40 17 L50 4 L60 17 L68 9 V24 Z" fill="#f5c542"/><text x="50" y="68" text-anchor="middle" font-family="Georgia,serif" font-weight="900" font-size="28" fill="#08130c">16C</text></symbol></svg>
 <div id="splash"><svg viewBox="0 0 100 100"><use href="#logo"/></svg><div class="sn">YOUTUBE PLAYER</div><div class="m">The 16th century squad</div></div>
@@ -113,13 +127,13 @@ button.p:active{background:#4be07f;border-color:#4be07f}
 <section id="v-lib" hidden><div class="row" style="align-items:center;margin:0 0 10px"><h2 style="font-size:24px;flex:8;margin:0">Your Library</h2><button id="np2" class="ib" title="New playlist" style="flex:0 0 38px;width:38px;height:38px;padding:0;border-radius:50%"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button></div><div id="lib"></div></section>
 <div id="mini" hidden><img id="mth" alt=""><div id="mt"></div><button id="mpp">▶</button></div>
 <nav id="nav"><button data-v="home" class="on"><svg class="o" viewBox="0 0 24 24"><path d="M4 10.2 12 3.5l8 6.7V20.5h-5.3v-5.8H9.3v5.8H4z"/></svg><svg class="a f" viewBox="0 0 24 24"><path d="M4 10.2 12 3.5l8 6.7V20.5h-5.3v-5.8H9.3v5.8H4z"/></svg><small>Home</small></button><button data-v="search"><svg class="o" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/></svg><svg class="a t" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/></svg><small>Search</small></button><button data-v="lib"><svg class="o" viewBox="0 0 24 24"><path d="M5 4v16M10 4v16M15 6.5l4.5 12.5"/></svg><svg class="a t" viewBox="0 0 24 24"><path d="M5 4v16M10 4v16M15 6.5l4.5 12.5"/></svg><small>Your Library</small></button><button id="npb"><svg class="o" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M10 8.5v7l6-3.5z"/></svg><svg class="a f" viewBox="0 0 24 24"><path fill-rule="evenodd" d="M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM10 8.5v7l6-3.5z"/></svg><small>Playing</small></button></nav>
-<div id="v-play"><div id="ptop"><button id="pback" aria-label="Minimise"><svg viewBox="0 0 24 24"><path d="M5 9l7 7 7-7"/></svg></button><div id="phd"><small>Playing from Playlist</small><b id="ph"></b></div><span style="flex:0 0 40px"></span></div>
-<div id="pw"><div id="player"></div><div id="shield"></div></div>
+<div id="v-play"><div id="vplay"><div id="ptop"><button id="pback" aria-label="Minimise"><svg viewBox="0 0 24 24"><path d="M5 9l7 7 7-7"/></svg></button><div id="phd"><small>Playing from Playlist</small><b id="ph"></b></div><span style="flex:0 0 40px"></span></div>
+<div id="pw"><div id="player"></div><div id="shield"></div></div><div id="rt"></div></div>
 <div id="pin"><div class="row" style="margin:0;align-items:center;flex-wrap:nowrap"><div id="now" class="one" style="flex:1;min-width:0">Nothing loaded</div><button id="nx" title="Show full name" style="flex:0 0 34px;min-width:0;padding:0;height:34px;width:34px;border-radius:50%;border:0;background:#ffffff1a">▾</button></div><div class="m" id="pos"></div>
 <div style="margin-top:10px"><input type="range" id="sk" min="0" max="1000" value="0"><div class="m" style="display:flex;justify-content:space-between;margin-top:2px"><span id="t1">0:00</span><span id="t2">0:00</span></div></div>
 <div class="row" style="align-items:center;justify-content:center;margin-top:4px"><button id="rev" title="Play from last to first"><svg viewBox="0 0 24 24"><path d="M8 4v16M4 8l4-4 4 4M16 20V4M12 16l4 4 4-4"/></svg></button><button id="prev">⏮</button><button id="pp">▶</button><button id="next">⏭</button><button id="lk" title="Like">💕</button><button id="fx" title="Reload player"><svg viewBox="0 0 24 24"><path d="M20 11a8 8 0 0 0-14.5-4M4 4v4h4M4 13a8 8 0 0 0 14.5 4M20 20v-4h-4"/></svg></button></div>
 <details style="margin-top:6px"><summary class="m">More options</summary><div class="row"><button id="yt" class="p">📱 Play in YouTube (screen off)</button><button id="nx50" style="flex:0 0 auto">Next 50 ⏭</button></div><div class="m" id="ytinfo" style="margin-top:6px"></div><div class="row"><button id="dbg">Debug log</button></div></details></div>
-<ul id="plist"></ul></div>
+<div id="vlist"><div id="lh"><div id="lhcov" class="cov"></div><div><div class="m">Playlist</div><h1 id="lht"></h1><div class="m" id="lhc"></div></div></div><button id="lhp" aria-label="Play or pause">▶</button><ul id="plist"></ul></div></div>
 </main>
 <dialog id="dg"><h2 id="dt">Playlist</h2><input id="dn" placeholder="Name"><div style="height:8px"></div><input id="dl" placeholder="YouTube playlist link (for auto-sync, optional)">
 <div class="row"><button id="ds" class="p">Save</button><button id="dd">Delete</button><button id="dc">Cancel</button></div></dialog>
@@ -178,9 +192,9 @@ function setCur(id){if(S)savePos();ensureLiked();S=A.pls.find(p=>p.id===id)||A.p
 const hue=p=>[...p.id].reduce((a,c)=>a+c.charCodeAt(0),0)*37%360,abg=p=>p.liked?'linear-gradient(135deg,#4b2bd6,#8fe0b5)':`hsl(${hue(p)} 55% 38%)`,ai=p=>p.liked?'💕':(p.name[0]||'♪').replace(/[<&]/g,''),en=t=>t.replace(/</g,'&lt;');
 function ensureLiked(){if(!A.pls.find(p=>p.id==='liked')){const l=mk('Liked Songs');l.id='liked';l.liked=true;A.pls.unshift(l)}}
 function renderAll(){$('tiles').innerHTML=A.pls.map(p=>`<div class="tile${p.id===S.id?' cur':''}" data-id="${p.id}"><div class="art" style="background:${abg(p)}">${ai(p)}</div><div class="tn">${en(p.name)}</div><div class="m">${p.items.length} songs</div></div>`).join('');
-  [...$('tiles').children].forEach(t=>t.onclick=()=>{setCur(t.dataset.id);toast('Selected "'+S.name+'"')});
+  [...$('tiles').children].forEach(t=>t.onclick=()=>{setCur(t.dataset.id);if(DESK())show('list');else toast('Selected "'+S.name+'"')});
   $('lib').innerHTML=A.pls.map(p=>`<div class="lrow${p.id===S.id?' cur':''}" data-id="${p.id}"><div class="lart" style="background:${abg(p)}">${ai(p)}</div><div><div class="tn">${en(p.name)}</div><div class="m">Playlist • ${p.items.length} songs</div></div></div>`).join('');
-  [...$('lib').children].forEach(t=>t.onclick=()=>{setCur(t.dataset.id);openP()});
+  [...$('lib').children].forEach(t=>t.onclick=()=>{setCur(t.dataset.id);if(DESK())show('list');else openP()});
   $('pls').innerHTML=A.pls.map(p=>`<option value="${p.id}" ${p.id===S.id?'selected':''}>${en(p.name)} (${p.items.length})</option>`).join('');render()}
 $('pls').onchange=e=>setCur(e.target.value);
 function openDg(p){editing=p;$('dt').textContent=p?'Edit playlist':'New playlist';$('dn').value=p?p.name:'Playlist '+(A.pls.length+1);$('dl').value=p&&p.src?'https://www.youtube.com/playlist?list='+p.src:'';$('dd').style.display=p?'':'none';$('dg').showModal()}
@@ -189,7 +203,8 @@ $('sk').oninput=()=>{sd=true;$('sk').style.setProperty('--p',$('sk').value/10+'%
 setInterval(()=>{if(!alive())return;sync();if(sd)return;try{const d=P.getDuration(),c=P.getCurrentTime();if(d>0){$('sk').value=c/d*1000;$('sk').style.setProperty('--p',c/d*100+'%');$('t1').textContent=fmt(c);$('t2').textContent=fmt(d)}}catch(e){}},500);
 $('fx').onclick=fixPlayer;
 let curV='home';function setNav(v){document.querySelectorAll('#nav button').forEach(b=>b.classList.toggle('on',(b.dataset.v||'play')===v))}
-function show(v){curV=v;['home','search','lib'].forEach(k=>$('v-'+k).hidden=k!==v);if(!$('v-play').classList.contains('open'))setNav(v)}
+const DESK=()=>matchMedia('(min-width:900px)').matches;
+function show(v){curV=v;$('app').dataset.v=v;['home','search','lib'].forEach(k=>$('v-'+k).hidden=k!==v);if(!$('v-play').classList.contains('open'))setNav(v)}
 document.querySelectorAll('#nav [data-v]').forEach(b=>b.onclick=()=>{closeP();show(b.dataset.v)});
 const openP=()=>{$('v-play').classList.add('open');setNav('play')},closeP=()=>{$('v-play').classList.remove('open');setNav(curV)};
 $('npb').onclick=()=>$('v-play').classList.contains('open')?closeP():openP();$('np2').onclick=()=>$('np').click();$('pback').onclick=closeP;$('mini').onclick=e=>{if(e.target.id!=='mpp')openP()};$('mpp').onclick=()=>$('pp').click();
@@ -202,7 +217,7 @@ $('sy').onclick=async()=>{await cloudPull(A.name);syncPl(S,true)};
 const ids=t=>{const o=[],re=/(?:v=|youtu\.be\/|shorts\/|embed\/|live\/)([\w-]{11})|(?:^|[\s,;])([\w-]{11})(?=$|[\s,;])/gm;let m;while((m=re.exec(t)))o.push(m[1]||m[2]);return o};
 function addIds(a,p=S){const have=new Set(p.items.map(x=>x.id));let n=0,skip=0;for(const id of a){if(have.has(id)||p.rm.includes(id))continue;if(p.items.length>=MAX){skip++;continue}p.items.push({id,t:TT[id]||''});have.add(id);n++}saveTT();save();if(p===S){$('plist')._k='';renderAll();fetchTitles()}return{n,skip}}
 const es=t=>t.replace(/&/g,'&amp;').replace(/</g,'&lt;');
-function renderPlay(){const n=S.items.length,ul=$('plist');$('ph').textContent=S.name;
+function renderPlay(){const n=S.items.length,ul=$('plist');$('ph').textContent=S.name;$('lht').textContent=S.name;$('lhc').textContent=n+' songs';{const cv=$('lhcov');cv.style.background=abg(S);cv.textContent=ai(S)}{const cc=S.items[S.idx];$('rt').textContent=cc?(cc.t||cc.id):''}
   const k=S.id+':'+n;let moved=false;
   if(ul._k!==k){ul._k=k;ul._c=null;ul.innerHTML=S.items.map((x,i)=>`<li data-i="${i}"><b>${i+1}</b><img loading="lazy" alt="" src="https://i.ytimg.com/vi/${x.id}/default.jpg"><span>${es(x.t||x.id)}</span></li>`).join('');moved=true}
   else if(ul._c!==S.idx){const o=ul.children[ul._c];if(o)o.classList.remove('cur');moved=true}
@@ -210,7 +225,7 @@ function renderPlay(){const n=S.items.length,ul=$('plist');$('ph').textContent=S
 function refreshPT(){const ul=$('plist');[...ul.children].forEach((li,k)=>{const x=S.items[k];if(x){const sp=li.children[2],t=x.t||x.id;if(sp.textContent!==t)sp.textContent=t}})}
 $('plist').onclick=e=>{const li=e.target.closest('li');if(!li)return;S.idx=+li.dataset.i;S.t=0;save();load(true)};
 $('nx').onclick=()=>{const o=$('now').classList.toggle('one');$('nx').textContent=o?'▾':'▴'};
-$('pw').onclick=()=>$('pp').click();
+$('pw').onclick=()=>$('pp').click();$('lhp').onclick=()=>$('pp').click();
 $('dbg').onclick=()=>{$('lgt').value=LOG.join('\n');$('lgd').showModal();$('lgt').scrollTop=1e9};$('lgx').onclick=()=>$('lgd').close();
 $('lgc').onclick=async()=>{try{await navigator.clipboard.writeText($('lgt').value);toast('Copied')}catch(e){$('lgt').select()}};
 document.addEventListener('keydown',e=>{if(e.ctrlKey||e.metaKey||e.altKey)return;const t=e.target;if(t&&t.matches&&t.matches('textarea,select,input:not([type=range]),[contenteditable]'))return;
