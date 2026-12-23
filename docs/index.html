@@ -168,7 +168,7 @@ function cloudSave(){if(!FB()||!A||cst)return;cst=setTimeout(()=>{cst=0;cloudNow
 function newAcct(name){const a={name,pls:[],cur:''};try{const o=JSON.parse(LS.getItem('ytp.v1'));if(o&&o.items&&o.items.length&&!LS.getItem('ytp.mig')){const p=mk('My playlist');Object.assign(p,{items:o.items,idx:o.idx||0,t:o.t||0,rev:!!o.rev});a.pls.push(p);LS.setItem('ytp.mig','1')}}catch(e){}
   if(!a.pls.length)a.pls.push(mk('My playlist'));a.cur=a.pls[0].id;return a}
 let bootPull=Promise.resolve();
-function enter(){if(A.key){KEY=A.key;LS.setItem('ytp.key',KEY)}else if(KEY)A.key=KEY;$('key').value=KEY;try{LS.setItem(ak(A.name),ser(A))}catch(e){}LS.setItem('ytp.last',A.name);$('login').hidden=true;$('app').hidden=false;$('who').textContent=A.name+' ☁';show('home');const h=new Date().getHours();$('hi').textContent=(h<12?'Good morning':h<18?'Good afternoon':'Good evening')+', '+A.name;setCur(A.cur)}
+function enter(){if(A.key){KEY=A.key;LS.setItem('ytp.key',KEY)}else if(KEY)A.key=KEY;$('key').value=KEY;try{LS.setItem(ak(A.name),ser(A))}catch(e){}LS.setItem('ytp.last',A.name);$('login').hidden=true;$('app').hidden=false;$('who').textContent=A.name+' ☁';show(startView());const h=new Date().getHours();$('hi').textContent=(h<12?'Good morning':h<18?'Good afternoon':'Good evening')+', '+A.name;setCur(A.cur)}
 async function cloudPull(name){try{const c=FB(),r=await fetch(fbu(c,name));if(r.status===404){cloudNow();return}if(!r.ok)return;const n=deser((await r.json()).fields.data.stringValue);
   if((n.ts||0)>(A.cts||0)){const cid=S&&S.items[S.idx]&&S.items[S.idx].id,pid=S&&S.id;n.cts=n.ts;A=n;try{LS.setItem(ak(A.name),ser(A))}catch(e){}
     if(A.key){KEY=A.key;LS.setItem('ytp.key',KEY);$('key').value=KEY}
@@ -204,7 +204,8 @@ setInterval(()=>{if(!alive())return;sync();if(sd)return;try{const d=P.getDuratio
 $('fx').onclick=fixPlayer;
 let curV='home';function setNav(v){document.querySelectorAll('#nav button').forEach(b=>b.classList.toggle('on',(b.dataset.v||'play')===v))}
 const DESK=()=>matchMedia('(min-width:900px)').matches;
-function show(v){curV=v;$('app').dataset.v=v;if(v==='list')scrollCur();['home','search','lib'].forEach(k=>$('v-'+k).hidden=k!==v);if(!$('v-play').classList.contains('open'))setNav(v)}
+function startView(){const v=localStorage.getItem('ytp.view')||(DESK()?'list':'home');return DESK()?(v==='lib'?'home':v):(v==='list'?'home':v)}
+function show(v){curV=v;try{localStorage.setItem('ytp.view',v)}catch(e){}$('app').dataset.v=v;if(v==='list')scrollCur();['home','search','lib'].forEach(k=>$('v-'+k).hidden=k!==v);if(!$('v-play').classList.contains('open'))setNav(v)}
 document.querySelectorAll('#nav [data-v]').forEach(b=>b.onclick=()=>{closeP();show(b.dataset.v)});
 const openP=()=>{$('v-play').classList.add('open');setNav('play')},closeP=()=>{$('v-play').classList.remove('open');setNav(curV)};
 $('npb').onclick=()=>$('v-play').classList.contains('open')?closeP():openP();$('np2').onclick=()=>$('np').click();$('pback').onclick=closeP;$('mini').onclick=e=>{if(e.target.id!=='mpp')openP()};$('mpp').onclick=()=>$('pp').click();
