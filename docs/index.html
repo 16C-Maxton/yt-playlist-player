@@ -107,6 +107,7 @@ button.p:active{background:#4be07f;border-color:#4be07f}
  #lhp{display:block;width:56px;height:56px;border-radius:50%;background:var(--g);color:#000;border:0;font-size:22px;padding:0;margin:0 0 16px}
  #plist{max-height:none;overflow:visible;margin:0;padding:0;background:none}
 }
+#toast{z-index:70}
 </style></head><body>
 <svg width="0" height="0" style="position:absolute"><symbol id="logo" viewBox="0 0 100 100"><defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#1ed760"/><stop offset="1" stop-color="#0b7a35"/></linearGradient></defs><path d="M50 20 L86 30 V54 C86 76 68 88 50 96 C32 88 14 76 14 54 V30 Z" fill="url(#lg)" stroke="#f5c542" stroke-width="4" stroke-linejoin="round"/><path d="M32 24 V9 L40 17 L50 4 L60 17 L68 9 V24 Z" fill="#f5c542"/><text x="50" y="68" text-anchor="middle" font-family="Georgia,serif" font-weight="900" font-size="28" fill="#08130c">16C</text></symbol></svg>
 <div id="splash"><svg viewBox="0 0 100 100"><use href="#logo"/></svg><div class="sn">YOUTUBE PLAYER</div><div class="m">The 16th century squad</div></div>
@@ -227,7 +228,11 @@ function scrollCur(){requestAnimationFrame(()=>{try{const ul=$('plist'),c=ul.chi
 function refreshPT(){const ul=$('plist');[...ul.children].forEach((li,k)=>{const x=S.items[k];if(x){const sp=li.children[2],t=x.t||x.id;if(sp.textContent!==t)sp.textContent=t}})}
 $('plist').onclick=e=>{const li=e.target.closest('li');if(!li)return;S.idx=+li.dataset.i;S.t=0;save();load(true)};
 $('nx').onclick=()=>{const o=$('now').classList.toggle('one');$('nx').textContent=o?'▾':'▴'};
-$('pw').onclick=()=>$('pp').click();$('lhp').onclick=()=>$('pp').click();
+let tapT=0,tapTimer=null;
+$('pw').onclick=e=>{const now=Date.now(),r=$('pw').getBoundingClientRect(),x=(e.clientX-r.left)/r.width;
+  if(now-tapT<300){clearTimeout(tapTimer);tapT=0;const dir=x<0.4?-1:x>0.6?1:0;
+    if(dir&&alive()){try{const c=P.getCurrentTime(),d=P.getDuration()||1e9;P.seekTo(Math.max(0,Math.min(d,c+dir*10)),true);toast(dir>0?'⏩ +10 s':'⏪ −10 s')}catch(x){}}else $('pp').click();return}
+  tapT=now;tapTimer=setTimeout(()=>{tapT=0;$('pp').click()},300)};$('lhp').onclick=()=>$('pp').click();
 $('dbg').onclick=()=>{$('lgt').value=LOG.join('\n');$('lgd').showModal();$('lgt').scrollTop=1e9};$('lgx').onclick=()=>$('lgd').close();
 $('lgc').onclick=async()=>{try{await navigator.clipboard.writeText($('lgt').value);toast('Copied')}catch(e){$('lgt').select()}};
 document.addEventListener('keydown',e=>{if(e.ctrlKey||e.metaKey||e.altKey)return;const t=e.target;if(t&&t.matches&&t.matches('textarea,select,input:not([type=range]),[contenteditable]'))return;
