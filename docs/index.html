@@ -280,12 +280,13 @@ setInterval(()=>{if(!want||!S||!alive())return;try{const s=P.getPlayerState(),dt
 const ct=()=>{const c=P.getCurrentTime(),d=P.getDuration();return d>0&&c>d-8?0:c};
 let lastLoad=0;
 function sync(){try{if(!S||!alive()||Date.now()-lastLoad<5000||P.getPlayerState()!==1)return;const id=P.getVideoData().video_id,cur=S.items[S.idx];if(!id||(cur&&cur.id===id))return;
-  const i=S.items.findIndex(x=>x.id===id);if(i>=0){dbg('sync: player is on #'+(i+1)+', app showed #'+(S.idx+1));S.idx=i;S.t=0;save();setTimeout(()=>{render();meta()},0)}}catch(e){}}
+  const i=S.items.findIndex(x=>x.id===id);if(i>=0){dbg('sync: player is on #'+(i+1)+', app showed #'+(S.idx+1));S.idx=i;S.t=0;save();cloudNow();setTimeout(()=>{render();meta()},0)}}catch(e){}}
 let win=[];
 function playFrom(play){const n=S.items.length,d=S.rev?-1:1;win=[];for(let i=S.idx;i>=0&&i<n&&win.length<50;i+=d)win.push(i);if(!win.length)return;
   const o={playlist:win.map(i=>S.items[i].id),index:0,startSeconds:Math.floor(S.t||0)};play?P.loadPlaylist(o):P.cuePlaylist(o)}
+function playOne(){const c=S.items[S.idx];if(!ready||!c)return;win=[];lastLoad=Date.now();P.loadVideoById({videoId:c.id,startSeconds:Math.floor(S.t||0)});setTimeout(()=>{render();meta()},0)}
 function follow(){try{const id=P.getVideoData().video_id,cur=S.items[S.idx];if(!id||!win.length||(cur&&cur.id===id))return;const k=win.findIndex(i=>S.items[i]&&S.items[i].id===id);
-  if(k>=0){S.idx=win[k];S.t=0;save();setTimeout(()=>{render();meta()},0)}}catch(e){}}
+  if(k>=0){S.idx=win[k];S.t=0;save();cloudNow();setTimeout(()=>{render();meta()},0)}}catch(e){}}
 function load(play){lastLoad=Date.now();const c=S.items[S.idx];dbg('load idx '+S.idx+' play='+play);lp=Math.floor(S.idx/PG);if(ready&&c)playFrom(play);setTimeout(()=>{$('now').classList.add('one');$('nx').textContent='▾';render();meta()},0)}
 function step(d){if(!S.items.length)return;let n=S.idx+(S.rev?-d:d);if(n<0||n>=S.items.length){if(d>0)n=S.rev?S.items.length-1:0;else n=S.idx}S.idx=n;S.t=0;save();load(true)}
 function st(e){const s=e.data;dbg('player state '+s+' video '+(()=>{try{return P.getVideoData().video_id}catch(x){return'?'}})()+' app idx '+(S?S.idx:'-'));lastCh=Date.now();if(s===1){want=true;KA.play().catch(()=>{})}else if(s===2)KA.pause();{const t=s===1?'⏸':'▶';$('pp').textContent=t;$('mpp').textContent=t}if('mediaSession' in navigator)navigator.mediaSession.playbackState=s===1?'playing':'paused';
@@ -333,6 +334,6 @@ setTimeout(()=>{const sp=$('splash');sp.style.opacity=0;setTimeout(()=>sp.hidden
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 const last=LS.getItem('ytp.last');if(last)login(last,false).then(m=>{if(m)$('lm').textContent=m});
 if(/[?&]autoplay=1/.test(location.search)&&last){(async()=>{await Promise.race([bootPull,new Promise(r=>setTimeout(r,4000))]);const t0=Date.now();
-  const iv=setInterval(()=>{if(ready&&S&&S.items.length){clearInterval(iv);openP();setTimeout(()=>{const c0=S.items[S.idx],i0=S.idx,t0=S.t||0;if(c0)toast('Resuming "'+(c0.t||c0.id)+'" at '+fmt(t0));load(true);
+  const iv=setInterval(()=>{if(ready&&S&&S.items.length){clearInterval(iv);openP();setTimeout(()=>{const c0=S.items[S.idx],i0=S.idx,t0=S.t||0;if(c0)toast('Resuming "'+(c0.t||c0.id)+'" at '+fmt(t0));dbg('autoplay resume idx '+i0+' id '+(c0&&c0.id)+' t='+t0);playOne();
     setTimeout(()=>{try{const vd=P.getVideoData();if(c0&&vd&&vd.video_id&&vd.video_id!==c0.id){win=[];lastLoad=Date.now();S.idx=i0;S.t=0;P.loadVideoById({videoId:c0.id,startSeconds:t0})}}catch(e){}},3500)},500)}else if(Date.now()-t0>15000)clearInterval(iv)},300)})()}
 </script></body></html>
